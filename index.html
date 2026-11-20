@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>arrS — Live A.R. Rahman Movie TV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      background-color: #06070b;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+    .font-display {
+      font-family: 'Syne', sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .font-cinema {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.02em;
+    }
+    .font-mono-tv {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .tv-seek-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.18);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .tv-seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #090b10;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      cursor: pointer;
+    }
+    .tv-seek-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #090b10;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      cursor: pointer;
+    }
+    .crt-overlay {
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 3px, 6px 100%;
+    }
+    /* Widescreen / Landscape Split Hero Layout */
+    @media (orientation: landscape) and (min-width: 640px), (min-width: 900px) {
+      #hero-stage {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: stretch;
+        min-height: 230px;
+        max-height: 270px;
+      }
+      #player-wrapper {
+        width: 44%;
+        max-width: 520px;
+        flex-shrink: 0;
+        border-left: 1px solid rgba(251, 191, 36, 0.14);
+      }
+      #metadata-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+    /* Fullscreen & Theater Mode Override */
+    #player-wrapper.is-theater,
+    #player-wrapper:fullscreen,
+    #player-wrapper:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      z-index: 9999 !important;
+      background: #000 !important;
+      border: none !important;
+    }
+    body.fs-active #top-app-bar,
+    body.fs-active nav {
+      display: none !important;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080a10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282d40;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="select-none bg-[#06070b] text-slate-100">
+
+  <!-- ==================== DEVICE AUTHORIZATION LOCK SCREEN ==================== -->
+  <div id="device-auth-gate" class="fixed inset-0 z-[10000] bg-[#06070b] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[390px] rounded-[26px] bg-[#161821] border border-white/15 p-6 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.9)] text-center space-y-5 my-auto">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#fb3b5a] to-[#e11d48] mx-auto flex items-center justify-center shadow-[0_8px_24px_rgba(244,63,94,0.45)]">
+        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="font-mono-tv text-[10px] font-bold tracking-[0.18em] text-[#fb3b5a] uppercase">
+          DEVICE AUTHORIZATION REQUIRED
+        </div>
+        <h1 class="font-display text-2xl font-bold text-white tracking-tight">
+          Unlock This Browser
+        </h1>
+        <p class="text-xs text-slate-400 leading-relaxed px-1">
+          Access to <strong class="text-white">arrS</strong> is bound per browser. Send your <strong class="text-slate-200 font-semibold">Device Request Code</strong> to the Admin to receive a single-device <strong class="text-slate-200 font-semibold">Unlock Key</strong>.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-[#0e1016] border border-white/10 p-4 space-y-2.5">
+        <div class="font-mono-tv text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+          YOUR DEVICE REQUEST CODE
+        </div>
+        <div class="flex items-center justify-center gap-2.5">
+          <span id="device-request-code" class="font-mono-tv text-lg sm:text-xl font-bold text-white tracking-widest select-all">
+            AR-XXXX-XX
+          </span>
+          <button type="button" onclick="copyDeviceRequestCode()" class="px-3 py-1 rounded-lg bg-[#232634] hover:bg-[#2e3244] text-slate-200 text-xs font-semibold border border-white/10 cursor-pointer transition active:scale-95">
+            Copy
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-snug">
+          Keys generated for this code will not work on any other browser.
+        </p>
+      </div>
+
+      <form id="unlock-browser-form" onsubmit="handleUnlockBrowser(event)" class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Single-Device Unlock Key</label>
+          <input
+            id="unlock-key-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="E.G. UNLOCK-XXXX-XXXX-XXXX"
+            class="w-full rounded-xl bg-[#0e1016] border border-white/15 focus:border-[#fb3b5a] px-3.5 py-2.5 font-mono-tv text-xs sm:text-sm text-white placeholder-slate-500 uppercase tracking-wider focus:outline-none"
+          />
+        </div>
+
+        <div id="auth-error-msg" class="hidden text-center font-mono-tv text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg py-1.5 px-2"></div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#fb3b5a] to-[#f43f5e] hover:brightness-110 text-white font-bold text-sm shadow-[0_8px_20px_rgba(244,63,94,0.35)] cursor-pointer transition active:scale-[0.99]">
+          Unlock Browser
+        </button>
+      </form>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="hidden space-y-3 text-left pt-1 border-t border-white/10">
+        <div class="font-mono-tv text-[10px] font-bold tracking-widest text-amber-300 uppercase text-center pt-1">
+          Admin Direct Authorization
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Username</label>
+          <input id="admin-user-input" type="text" autocomplete="username" placeholder="admin" class="w-full rounded-xl bg-[#0e1016] border border-white/15 focus:border-amber-400 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Password</label>
+          <input id="admin-pass-input" type="password" autocomplete="current-password" placeholder="•••••••••••" class="w-full rounded-xl bg-[#0e1016] border border-white/15 focus:border-amber-400 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none" />
+        </div>
+        <div id="admin-error-msg" class="hidden text-center font-mono-tv text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg py-1.5 px-2"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer transition">
+          Sign In & Authorize Browser
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-white/10 space-y-3">
+        <button type="button" id="toggle-admin-btn" onclick="toggleAdminAuthPanel()" class="text-xs text-slate-400 hover:text-white transition cursor-pointer leading-relaxed">
+          Admin on a new device? Sign in with Admin Credentials<br/>→
+        </button>
+
+        <div class="text-[11px] font-mono-tv text-slate-500">
+          arrS by SenthilKumar
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WEB APP SHELL ==================== -->
+  <div id="app-shell" class="h-[100dvh] flex flex-col overflow-hidden bg-gradient-to-b from-[#090b12] via-[#07080d] to-[#050609]">
+
+    <!-- Top Admin & Brand Bar -->
+    <header id="top-app-bar" class="flex-shrink-0 z-40 bg-[#090b12]/95 backdrop-blur-xl border-b border-amber-400/15 px-3.5 sm:px-5 py-2 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 flex items-center justify-center font-display font-extrabold text-slate-950 text-xs shadow-[0_0_14px_rgba(251,191,36,0.35)]">
+          aS
+        </div>
+        <span class="font-display font-extrabold text-base sm:text-lg text-white tracking-tight">arrS</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/25 text-[10px] font-mono-tv font-semibold text-amber-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> A.R. RAHMAN CINEMA TV
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="header-clock" class="font-mono-tv text-[11px] text-amber-100/90 bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/10">
+          --:--:--
+        </span>
+
+        <!-- Prominent Top Admin Button -->
+        <button
+          id="top-admin-btn"
+          onclick="openAdminKeygenModal()"
+          class="hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 hover:brightness-105 text-slate-950 font-bold text-xs shadow-[0_4px_16px_rgba(251,191,36,0.3)] cursor-pointer transition active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd" />
+          </svg>
+          <span>Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== LIVE TV VIEW (FIXED DISPLAY + SCROLLABLE EPG) ==================== -->
+    <main id="view-livetv" class="flex-1 min-h-0 flex flex-col overflow-hidden pb-[66px]">
+
+      <!-- FIXED TOP HERO STAGE -->
+      <section id="hero-stage" class="flex-shrink-0 z-30 bg-gradient-to-br from-[#121626] via-[#0c0f19] to-[#080a11] border-b border-amber-400/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)]">
+
+        <!-- Video Player Container -->
+        <div id="player-wrapper" class="relative bg-black aspect-video max-h-[30dvh] sm:max-h-none w-full overflow-hidden group" onmousemove="wakeFullscreenHUD()" onclick="wakeFullscreenHUD()">
+          <video id="tv-video" class="w-full h-full object-contain bg-black" playsinline autoplay muted></video>
+
+          <!-- Optional CRT Scanline Effect -->
+          <div id="crt-layer" class="hidden crt-overlay pointer-events-none absolute inset-0 z-10"></div>
+
+          <!-- Top-Left Channel OSD Pill -->
+          <div id="osd-banner" class="absolute top-3 left-3 z-20 flex items-center gap-2 bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-1.5 rounded-xl transition-opacity duration-300">
+            <div id="osd-logo-slot" class="w-14 h-6 flex items-center justify-center"></div>
+            <div>
+              <div class="flex items-center gap-1.5 font-mono-tv text-[10px] text-amber-300 font-bold">
+                <span id="osd-ch-num">CH 301</span>
+                <span class="px-1.5 py-0.2 rounded bg-rose-600 text-white text-[9px]">LIVE</span>
+              </div>
+              <div id="osd-ch-name" class="text-xs font-bold text-white leading-tight">Madras Talkies</div>
+            </div>
+          </div>
+
+          <!-- Unmute Prompt Button -->
+          <button id="unmute-cta" onclick="unmuteVideo(event)" class="absolute bottom-14 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-xl cursor-pointer transition">
+            <span>🔊 Tap for Audio</span>
+          </button>
+
+          <!-- Loader Overlay -->
+          <div id="player-loader" class="hidden absolute inset-0 z-20 bg-black/85 flex flex-col items-center justify-center p-4 text-center">
+            <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mb-2"></div>
+            <div id="loader-text" class="font-display text-sm font-bold text-white">Tuning Channel...</div>
+            <div id="loader-subtext" class="font-mono-tv text-[11px] text-slate-400 mt-0.5">Syncing movie broadcast</div>
+          </div>
+
+          <!-- Standard Bottom Controls Bar -->
+          <div id="standard-controls" class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-3 pt-5 pb-2 space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span id="time-elapsed" class="font-mono-tv text-[10px] text-slate-300 w-12">00:00</span>
+              <input id="seek-slider" type="range" min="0" max="1000" value="0" oninput="handleSeekInput(this.value)" onchange="handleSeekCommit(this.value)" class="tv-seek-slider flex-1" />
+              <span id="time-duration" class="font-mono-tv text-[10px] text-slate-300 w-12 text-right">00:00</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1">
+                <button onclick="prevChannel()" class="px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-white font-mono-tv text-[10px] font-bold border border-white/10 cursor-pointer">CH ▼</button>
+                <button onclick="nextChannel()" class="px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-white font-mono-tv text-[10px] font-bold border border-white/10 cursor-pointer">CH ▲</button>
+                <button onclick="playNextInQueue()" class="px-2 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-amber-300 font-mono-tv text-[10px] font-bold border border-white/10 cursor-pointer">NEXT ⏭</button>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button id="mute-btn" onclick="toggleMute()" title="Mute/Unmute" class="p-1.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-white text-xs border border-white/10 cursor-pointer">🔇</button>
+                <button id="crt-btn" onclick="toggleCRT()" title="CRT Scanlines" class="px-1.5 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-mono-tv text-[10px] border border-white/10 cursor-pointer">CRT</button>
+                <button onclick="jumpRandomScene()" title="Random Scene" class="px-1.5 py-1 rounded-md bg-slate-800/90 hover:bg-slate-700 text-amber-300 font-mono-tv text-[10px] font-bold border border-white/10 cursor-pointer">🎲 SCENE</button>
+                <button onclick="toggleFullscreen()" title="Fullscreen" class="p-1.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-white border border-white/10 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- NostalgiaTV Fullscreen HUD Overlay -->
+          <div id="fullscreen-hud" class="hidden absolute inset-0 z-30 flex flex-col justify-between p-4 pb-6 sm:p-6 bg-gradient-to-b from-black/75 via-transparent to-black/95 transition-opacity duration-300">
+            <div class="flex items-center justify-between pt-2 sm:pt-0">
+              <button onclick="toggleFullscreen()" class="w-11 h-11 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div id="fs-ch-number" class="font-mono-tv text-2xl sm:text-3xl font-bold text-amber-300 tracking-wider drop-shadow">
+                301
+              </div>
+            </div>
+
+            <div class="space-y-3 pb-2">
+              <div class="flex items-end justify-between gap-4">
+                <div class="space-y-1 max-w-[55%]">
+                  <div class="font-mono-tv text-[10px] font-bold tracking-widest text-amber-300 uppercase">NOW PLAYING</div>
+                  <div id="fs-now-logo" class="h-9 w-32 flex items-center"></div>
+                  <div id="fs-now-title" class="text-xs sm:text-sm font-semibold text-white truncate">Movie Title</div>
+                </div>
+                <div class="space-y-1 text-right max-w-[40%]">
+                  <div class="font-mono-tv text-[10px] font-bold tracking-widest text-amber-300 uppercase">COMING UP</div>
+                  <div id="fs-next-title" class="text-xs sm:text-sm font-semibold text-slate-200 truncate">Next Movie</div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex justify-between font-mono-tv text-xs text-slate-300">
+                  <span id="fs-start-time">00:00</span>
+                  <span id="fs-end-time">02:30:00</span>
+                </div>
+                <input id="fs-seek-slider" type="range" min="0" max="1000" value="0" oninput="handleSeekInput(this.value)" onchange="handleSeekCommit(this.value)" class="tv-seek-slider w-full" />
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1">
+                <button onclick="prevChannel()" title="Previous Channel" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white font-mono-tv text-xs font-bold cursor-pointer">CH-</button>
+                <button onclick="jumpRandomScene()" title="Random Scene" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-amber-300 cursor-pointer">🎲</button>
+                <button onclick="toggleFullscreen()" title="Return to Guide" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white cursor-pointer">📺</button>
+                <button onclick="skipSeconds(-15)" title="Rewind 15s" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white font-mono-tv text-xs cursor-pointer">-15</button>
+                <button id="fs-playpause-btn" onclick="togglePlayPause()" title="Play/Pause" class="w-11 h-11 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold flex items-center justify-center cursor-pointer">⏸</button>
+                <button onclick="skipSeconds(15)" title="Forward 15s" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white font-mono-tv text-xs cursor-pointer">+15</button>
+                <button id="fs-mute-btn" onclick="toggleMute()" title="Mute/Unmute" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white cursor-pointer">🔊</button>
+                <button onclick="nextChannel()" title="Next Channel" class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 flex items-center justify-center text-white font-mono-tv text-xs font-bold cursor-pointer">CH+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata Info Zone (Clean Movie Title Only) -->
+        <div id="metadata-panel" class="px-3.5 py-2.5 sm:p-5 flex items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0 flex-1">
+            <h2 id="meta-movie-title" class="font-display text-lg sm:text-2xl font-extrabold text-white tracking-tight truncate">
+              Aayutha Ezhuthu
+            </h2>
+            <div id="meta-channel-subtitle" class="text-xs sm:text-sm font-semibold text-amber-300/95 truncate">
+              Madras Talkies • Feature Presentation
+            </div>
+            <div id="meta-air-window" class="font-mono-tv text-[10px] sm:text-[11px] text-slate-300/90">
+              --:-- AM - --:-- AM &nbsp; 301 MADRAS TALKIES
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5 font-mono-tv text-[10px]">
+              <span class="px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/25 text-amber-200 font-semibold">A.R. Rahman</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/15 text-slate-200">HD</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/15 text-slate-200">AAC Stereo</span>
+              <span id="meta-runtime" class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/15 text-slate-200">150 min</span>
+            </div>
+            <p id="meta-description" class="hidden sm:line-clamp-2 text-xs text-slate-400 pt-0.5 leading-relaxed">
+              Mani Ratnam & A.R. Rahman timeless cinema collection streaming 24/7.
+            </p>
+          </div>
+
+          <div id="meta-brand-logo" class="w-24 sm:w-36 h-12 sm:h-16 flex-shrink-0 flex items-center justify-center"></div>
+        </div>
+      </section>
+
+      <!-- SCROLLABLE EPG TV GUIDE -->
+      <section class="flex-1 min-h-0 flex flex-col bg-[#06070b] overflow-hidden">
+        <div class="flex-shrink-0 z-20 flex items-stretch bg-[#0c0f1a] border-b border-white/10">
+          <div class="w-36 sm:w-48 flex-shrink-0 px-3 py-2 flex items-center gap-2 border-r border-white/10 bg-[#0a0d16]">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="epg-live-clock" class="font-mono-tv text-[11px] font-bold text-amber-100">--:--:--</span>
+          </div>
+          <div id="epg-time-slots" class="flex-1 flex items-center overflow-x-auto font-mono-tv text-[11px] text-slate-300"></div>
+        </div>
+
+        <div id="epg-rows" class="flex-1 min-h-0 overflow-y-auto divide-y divide-white/[0.07]"></div>
+      </section>
+    </main>
+
+    <!-- ==================== ON DEMAND VIEW ==================== -->
+    <main id="view-ondemand" class="hidden flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 pb-24 space-y-6 max-w-6xl mx-auto w-full">
+      <div class="rounded-2xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-rose-950/50 border border-white/10 p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-2 max-w-xl">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-mono-tv text-[10px] font-bold uppercase tracking-wider">ON DEMAND HUB</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">A.R. Rahman Movie Channels On Demand</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Select any curated channel below to inspect its full lineup and play any movie from the beginning.</p>
+        </div>
+        <button onclick="switchBottomTab('movies')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer transition">
+          All Movies →
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-display text-base font-bold text-white">Curated Movie Channels</h3>
+        <div id="od-channels-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div id="od-channel-detail" class="hidden rounded-2xl bg-[#111420] border border-white/15 p-4 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div id="od-detail-meta" class="font-mono-tv text-[11px] text-amber-300">CH 301 • CURATED LINEUP</div>
+            <h3 id="od-detail-title" class="font-display text-2xl font-bold text-white">Channel Name</h3>
+            <p id="od-detail-desc" class="text-xs text-slate-300 mt-1 max-w-2xl"></p>
+          </div>
+          <button onclick="document.getElementById('od-channel-detail').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white cursor-pointer">Close ✕</button>
+        </div>
+        <div id="od-movie-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </main>
+
+    <!-- ==================== ALL MOVIES VIEW ==================== -->
+    <main id="view-movies" class="hidden flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 pb-24 space-y-4 max-w-6xl mx-auto w-full">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white">All A.R. Rahman Movies</h2>
+          <p class="text-xs text-slate-400">Click any movie to watch from the opening scene</p>
+        </div>
+        <input id="movie-search-input" type="text" oninput="renderMoviesCatalog()" placeholder="Filter movies..." class="rounded-xl bg-[#121521] border border-white/15 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-64" />
+      </div>
+      <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+    </main>
+
+    <!-- ==================== SEARCH VIEW ==================== -->
+    <main id="view-search" class="hidden flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 pb-24 space-y-4 max-w-4xl mx-auto w-full">
+      <h2 class="font-display text-2xl font-bold text-white">Search Channels & Movies</h2>
+      <input id="global-search-input" type="text" oninput="renderGlobalSearch()" placeholder="Type a movie or channel name (e.g., Rockstar, Sivaji, Bombay)..." class="w-full rounded-xl bg-[#121521] border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      <div id="global-search-results" class="space-y-2"></div>
+    </main>
+
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR + BLENDED FOOTER ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-gradient-to-t from-[#050609] via-[#090b12]/95 to-[#090b12]/85 backdrop-blur-xl border-t border-white/[0.06]">
+    <div class="max-w-lg mx-auto grid grid-cols-4 px-2 pt-1.5 pb-1">
+      <button id="nav-search" onclick="switchBottomTab('search')" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-base">🔍</span>
+        <span class="text-[10px] font-semibold mt-0.5">Search</span>
+      </button>
+      <button id="nav-livetv" onclick="switchBottomTab('livetv')" class="flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-400/10 transition cursor-pointer">
+        <span class="text-base">📺</span>
+        <span class="text-[10px] font-semibold mt-0.5">Live TV</span>
+      </button>
+      <button id="nav-ondemand" onclick="switchBottomTab('ondemand')" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-base">☰</span>
+        <span class="text-[10px] font-semibold mt-0.5">On Demand</span>
+      </button>
+      <button id="nav-movies" onclick="switchBottomTab('movies')" class="flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">
+        <span class="text-base">🎞️</span>
+        <span class="text-[10px] font-semibold mt-0.5">Movies</span>
+      </button>
+    </div>
+    <div class="text-center pb-1.5 text-[10px] font-mono-tv text-slate-500/80 tracking-wide">
+      arrS by SenthilKumar
+    </div>
+  </nav>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed top-14 right-4 z-[10002] hidden bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-mono-tv px-3.5 py-2 rounded-xl shadow-2xl"></div>
+
+  <!-- ==================== ADMIN SINGLE-DEVICE KEY GENERATOR MODAL ==================== -->
+  <div id="admin-keygen-modal" class="fixed inset-0 z-[10001] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#161821] border border-white/15 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <div class="font-mono-tv text-[10px] text-amber-300 font-bold uppercase tracking-widest">ADMIN CONSOLE</div>
+          <h2 class="font-display text-lg text-white">Enable Another Browser or User</h2>
+        </div>
+        <button onclick="closeAdminKeygenModal()" class="text-slate-400 hover:text-white p-1 text-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Enter the user's <strong class="text-slate-200">Device Request Code</strong> (e.g. <span class="font-mono-tv text-slate-200">AR-EDFG-TJ</span>) shown on their screen to generate an Unlock Key bound strictly to their browser.
+      </p>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-300">User's Device Request Code</label>
+        <input
+          id="keygen-target-code"
+          type="text"
+          oninput="updateGeneratedKeyPreview()"
+          placeholder="AR-XXXX-XX"
+          class="w-full rounded-xl bg-[#0e1016] border border-white/15 focus:border-amber-400 px-3.5 py-2.5 font-mono-tv text-sm text-white uppercase tracking-widest focus:outline-none"
+        />
+      </div>
+
+      <div class="rounded-xl bg-[#0e1016] border border-amber-400/30 p-3.5 space-y-2">
+        <div class="font-mono-tv text-[10px] text-amber-300 uppercase tracking-wider">Single-Device Unlock Key</div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="keygen-output-value" class="font-mono-tv text-xs sm:text-sm font-bold text-white tracking-wider select-all">
+            UNLOCK-XXXX-XXXX-XXXX
+          </span>
+          <button type="button" onclick="copyGeneratedUnlockKey()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer transition">
+            Copy Key
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+        <button type="button" onclick="lockCurrentBrowser()" class="text-rose-400 hover:text-rose-300 underline cursor-pointer">
+          Lock This Browser
+        </button>
+        <button type="button" onclick="closeAdminKeygenModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * DEVICE AUTHORIZATION & SINGLE-DEVICE KEY SYSTEM (arrS)
+     * Admin Credentials: admin / hummingjays
+     * ============================================================================
+     */
+    const AUTH_STORAGE_KEY = 'arrs_browser_auth_v1';
+    const DEVICE_CODE_STORAGE_KEY = 'arrs_device_req_code_v1';
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = 'hummingjays';
+    const SECRET_SALT = 'ARRS_SENTHIL_HUMMINGJAYS_2026';
+
+    function getOrCreateDeviceRequestCode() {
+      try {
+        const existing = localStorage.getItem(DEVICE_CODE_STORAGE_KEY);
+        if (existing && /^AR-[A-Z0-9]{4}-[A-Z0-9]{2}$/.test(existing)) {
+          return existing;
+        }
+      } catch (e) {}
+
+      const fpSource = [
+        navigator.userAgent || '',
+        navigator.language || '',
+        screen.width + 'x' + screen.height,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        Math.random().toString(36).slice(2)
+      ].join('|');
+
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < fpSource.length; i++) {
+        h1 ^= fpSource.charCodeAt(i);
+        h1 = Math.imul(h1, 0x01000193);
+      }
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let part1 = '';
+      let part2 = '';
+      let seed = Math.abs(h1) + Math.floor(Math.random() * 999999);
+      for (let i = 0; i < 4; i++) {
+        part1 += chars[seed % chars.length];
+        seed = Math.floor(seed / 7) + (i * 19 + 11);
+      }
+      for (let i = 0; i < 2; i++) {
+        part2 += chars[seed % chars.length];
+        seed = Math.floor(seed / 5) + (i * 23 + 17);
+      }
+      const code = `AR-${part1}-${part2}`;
+      try {
+        localStorage.setItem(DEVICE_CODE_STORAGE_KEY, code);
+      } catch (e) {}
+      return code;
+    }
+
+    function deriveUnlockKeyForDeviceCode(deviceCode) {
+      const normalized = String(deviceCode || '').trim().toUpperCase();
+      if (!/^AR-[A-Z0-9]{4}-[A-Z0-9]{2}$/.test(normalized)) return '';
+
+      const payload = `${SECRET_SALT}::${normalized}`;
+      let s1 = 0x9e3779b9;
+      let s2 = 0x85ebca6b;
+      let s3 = 0xc2b2ae35;
+      for (let i = 0; i < payload.length; i++) {
+        const c = payload.charCodeAt(i);
+        s1 = Math.imul(s1 ^ c, 0x27d4eb2f);
+        s2 = Math.imul(s2 ^ (c * 31), 0x165667b1);
+        s3 = Math.imul(s3 ^ (c * 17), 0x9e3779b1);
+      }
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const makeChunk = (seedVal) => {
+        let v = Math.abs(seedVal);
+        let out = '';
+        for (let i = 0; i < 4; i++) {
+          out += alphabet[v % alphabet.length];
+          v = Math.floor(v / 11) + (i * 37 + 13);
+        }
+        return out;
+      };
+      return `UNLOCK-${makeChunk(s1)}-${makeChunk(s2)}-${makeChunk(s3)}`;
+    }
+
+    function isBrowserAuthorized() {
+      const currentCode = getOrCreateDeviceRequestCode();
+      const expectedKey = deriveUnlockKeyForDeviceCode(currentCode);
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+        if (saved && saved.deviceCode === currentCode && saved.unlockKey === expectedKey) {
+          return saved;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function applyAuthorizationState() {
+      const code = getOrCreateDeviceRequestCode();
+      const codeEl = document.getElementById('device-request-code');
+      if (codeEl) codeEl.textContent = code;
+
+      const authRecord = isBrowserAuthorized();
+      const gateEl = document.getElementById('device-auth-gate');
+      const topAdminBtn = document.getElementById('top-admin-btn');
+
+      if (authRecord) {
+        if (gateEl) gateEl.classList.add('hidden');
+        if (topAdminBtn) {
+          topAdminBtn.classList.toggle('hidden', !authRecord.isAdmin);
+        }
+        return true;
+      } else {
+        if (gateEl) gateEl.classList.remove('hidden');
+        if (topAdminBtn) topAdminBtn.classList.add('hidden');
+        return false;
+      }
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Copied: ' + text);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copyDeviceRequestCode() {
+      const code = getOrCreateDeviceRequestCode();
+      copyTextFallback(code, `Copied Request Code: ${code}`);
+    }
+
+    function toggleAdminAuthPanel() {
+      const adminForm = document.getElementById('admin-login-form');
+      const unlockForm = document.getElementById('unlock-browser-form');
+      const toggleBtn = document.getElementById('toggle-admin-btn');
+      document.getElementById('auth-error-msg')?.classList.add('hidden');
+      document.getElementById('admin-error-msg')?.classList.add('hidden');
+
+      const showingAdmin = !adminForm.classList.contains('hidden');
+      if (showingAdmin) {
+        adminForm.classList.add('hidden');
+        unlockForm.classList.remove('hidden');
+        toggleBtn.innerHTML = 'Admin on a new device? Sign in with Admin Credentials<br/>→';
+      } else {
+        unlockForm.classList.add('hidden');
+        adminForm.classList.remove('hidden');
+        toggleBtn.innerHTML = '← Back to Single-Device Unlock Key';
+        setTimeout(() => document.getElementById('admin-user-input')?.focus(), 60);
+      }
+    }
+
+    function handleUnlockBrowser(e) {
+      e.preventDefault();
+      const inputKey = (document.getElementById('unlock-key-input').value || '').trim().toUpperCase();
+      const currentCode = getOrCreateDeviceRequestCode();
+      const expectedKey = deriveUnlockKeyForDeviceCode(currentCode);
+      const errEl = document.getElementById('auth-error-msg');
+
+      if (inputKey === expectedKey) {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+          deviceCode: currentCode,
+          unlockKey: expectedKey,
+          isAdmin: false,
+          authorizedAt: Date.now()
+        }));
+        errEl.classList.add('hidden');
+        applyAuthorizationState();
+        startArrSApp();
+        showToast('Browser authorized! Welcome to arrS');
+      } else {
+        errEl.textContent = 'Invalid Unlock Key for this browser code.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = (document.getElementById('admin-user-input').value || '').trim();
+      const pass = (document.getElementById('admin-pass-input').value || '').trim();
+      const adminErrEl = document.getElementById('admin-error-msg');
+
+      if (user === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
+        const currentCode = getOrCreateDeviceRequestCode();
+        const generatedKey = deriveUnlockKeyForDeviceCode(currentCode);
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+          deviceCode: currentCode,
+          unlockKey: generatedKey,
+          isAdmin: true,
+          authorizedAt: Date.now()
+        }));
+        if (adminErrEl) adminErrEl.classList.add('hidden');
+        applyAuthorizationState();
+        startArrSApp();
+        showToast('Admin signed in — Full arrS web app unlocked');
+      } else {
+        if (adminErrEl) {
+          adminErrEl.textContent = 'Invalid Admin username or password.';
+          adminErrEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function openAdminKeygenModal() {
+      const modal = document.getElementById('admin-keygen-modal');
+      const targetInput = document.getElementById('keygen-target-code');
+      targetInput.value = '';
+      document.getElementById('keygen-output-value').textContent = 'ENTER AR-XXXX-XX CODE';
+      modal.classList.remove('hidden');
+      setTimeout(() => targetInput.focus(), 60);
+    }
+
+    function closeAdminKeygenModal() {
+      document.getElementById('admin-keygen-modal').classList.add('hidden');
+    }
+
+    function updateGeneratedKeyPreview() {
+      const raw = (document.getElementById('keygen-target-code').value || '').trim().toUpperCase();
+      const key = deriveUnlockKeyForDeviceCode(raw);
+      document.getElementById('keygen-output-value').textContent = key || 'ENTER VALID AR-XXXX-XX CODE';
+    }
+
+    function copyGeneratedUnlockKey() {
+      const val = document.getElementById('keygen-output-value').textContent;
+      if (val.startsWith('UNLOCK-')) {
+        copyTextFallback(val, `Copied Unlock Key: ${val}`);
+      } else {
+        showToast('Enter a valid AR-XXXX-XX request code first');
+      }
+    }
+
+    function lockCurrentBrowser() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      if (videoEl) videoEl.pause();
+      closeAdminKeygenModal();
+      applyAuthorizationState();
+      showToast('Browser locked');
+    }
+
+    /**
+     * ============================================================================
+     * arrS — 9 CURATED A.R. RAHMAN MOVIE CHANNELS
+     * Source Archive: https://archive.org/details/ARRMovies
+     * ============================================================================
+     */
+    const ARCHIVE_ID = 'ARRMovies';
+
+    const ARR_CHANNELS = [
+      {
+        id: 'arr-301',
+        number: 301,
+        name: 'Madras Talkies',
+        color: '#2c1824',
+        desc: 'Mani Ratnam & A.R. Rahman iconic collaborations streaming 24/7.',
+        files: [
+          'Aayutha Ezhuthu (2004).mp4',
+          'Guru (2007) .mp4',
+          'Alai Payuthey (2000).mp4',
+          'Bombay (1995) .mp4',
+          'Chekka Chivantha Vaanam (2018) .mp4',
+          'Iruvar (1997).mp4',
+          'Kaatru Veliyidai (2017).mp4',
+          'Kadal (2013).mp4',
+          'Kannathil Muthamittal (2002).mp4',
+          'O Kadhal Kanmani (2015).mp4',
+          'Ponniyin Selvan 1 (2022).mp4',
+          'Ponniyin Selvan 2 (2023).mp4',
+          'Thug Life (2025) .mp4',
+          'Yuva (2004).mp4',
+          'Dil Se (1998) - Tamil.mp4'
+        ]
+      },
+      {
+        id: 'arr-302',
+        number: 302,
+        name: 'The Big Picture',
+        color: '#172947',
+        desc: 'Shankar & A.R. Rahman grand theatrical blockbusters.',
+        files: [
+          'Sivaji (2007).mp4',
+          'Enthiran (2010) - Tamil.mp4',
+          '2.0 (2018).mp4',
+          'Gentleman (1993).mp4',
+          'Indian (1996).mp4',
+          'I (2015).mp4',
+          'Jeans (1998).mp4',
+          'Mudhalvan (1999).mp4',
+          'Nayak The Real Hero (2001).mp4',
+          'Kadhalan (1994).mp4',
+          'Boys (2003) - Remastered.mp4'
+        ]
+      },
+      {
+        id: 'arr-303',
+        number: 303,
+        name: 'Aaromalae',
+        color: '#261e42',
+        desc: 'Gautham Vasudev Menon & A.R. Rahman soulful romantic dramas.',
+        files: [
+          'Vendhu Thanindhathu Kaadu (2022).mp4',
+          'Vinnaithaandi Varuvaayaa (2010).mp4',
+          'Achcham Yenbadhu Madamaiyada (2016).mp4',
+          'Ye Maaya Chesave (2010).mp4'
+        ]
+      },
+      {
+        id: 'arr-304',
+        number: 304,
+        name: 'Safarnama',
+        color: '#382516',
+        desc: 'Imtiaz Ali & A.R. Rahman soul-stirring musical journeys.',
+        files: [
+          'Tamasha (2015).mp4',
+          'Highway (2014).mp4',
+          'Rockstar (2011).mp4',
+          'Amar Singh Chamkila (2024).mp4',
+          'Main Vaapas Aaunga (2026).mp4'
+        ]
+      },
+      {
+        id: 'arr-305',
+        number: 305,
+        name: 'KSR Gold',
+        color: '#3b2e12',
+        desc: 'K.S. Ravikumar, Kamal Haasan, Rajinikanth & A.R. Rahman mass entertainers.',
+        files: [
+          'Lingaa (2014).mp4',
+          'Kochadaiiyaan (2014).mp4',
+          'Muthu (1995).mp4',
+          'Padayappa (1999).mp4',
+          'Thenali (2000).mp4'
+        ]
+      },
+      {
+        id: 'arr-306',
+        number: 306,
+        name: 'Love and Love only',
+        color: '#3f192d',
+        desc: 'Pure romance and timeless love anthems composed by A.R. Rahman.',
+        files: [
+          'Jodi (1999) .mp4',
+          'Kadhal Desam (1996).mp4',
+          'Kadhal Virus (2002).mp4',
+          'Kadhalan (1994).mp4',
+          'Kadhalikka Neramillai (2025).mp4',
+          'O Kadhal Kanmani (2015).mp4',
+          'Dil Se (1998) - Tamil.mp4',
+          'Enakku 20 Unakku18 (2003).mp4',
+          'Jaane Tu...Ya Jaane Na (2008).mp4',
+          'Kandukondain Kandukondain (2000).mp4',
+          'Raanjhanaa (2013).mp4',
+          'Sillunu Oru Kaadhal (2006).mp4'
+        ]
+      },
+      {
+        id: 'arr-307',
+        number: 307,
+        name: 'Musical',
+        color: '#16362c',
+        desc: 'Movies where music and rhythm are the heartbeat of the story.',
+        files: [
+          'Sangamam (1999) .mp4',
+          'Taal (1999).mp4',
+          'Rockstar (2011).mp4',
+          'Sarvam Thaala Mayam (2018).mp4',
+          'Amar Singh Chamkila (2024).mp4',
+          '99 Songs (2019).mp4',
+          'Duet (1994) .mp4',
+          'Kaaviya Thalaivan (2014).mp4'
+        ]
+      },
+      {
+        id: 'arr-308',
+        number: 308,
+        name: 'Sci-fi',
+        color: '#123342',
+        desc: 'Futuristic worlds, time travel, and sci-fi spectacles scored by A.R. Rahman.',
+        files: [
+          '2.0 (2018).mp4',
+          '24 (2016).mp4',
+          'Ayalaan (2024).mp4',
+          'New (2004).mp4',
+          'Nani (2004).mp4'
+        ]
+      },
+      {
+        id: 'arr-309',
+        number: 309,
+        name: 'EmperAR',
+        color: '#3a2214',
+        desc: 'Royal historical epics with majestic orchestral scores by A.R. Rahman.',
+        files: [
+          'Chhaava (2025).mp4',
+          'Jodhaa Akbar (2008).mp4',
+          'Ponniyin Selvan 1 (2022).mp4',
+          'Ponniyin Selvan 2 (2023).mp4',
+          'Mohenjo Daro (2016).mp4'
+        ]
+      },
+      {
+        id: 'arr-310',
+        number: 310,
+        name: 'SurvivAR',
+        color: '#2b2618',
+        desc: 'Gripping tales of human grit, endurance, and survival scored by A.R. Rahman.',
+        files: [
+          'Maryan (2013).mp4',
+          'The Goat Life (2024).mp4',
+          'Malayankunju (2022).mp4',
+          'Mili (2022).mp4',
+          '127 Hours (2010).mp4'
+        ]
+      },
+      {
+        id: 'arr-311',
+        number: 311,
+        name: 'Sports',
+        color: '#143326',
+        desc: 'Inspiring sporting triumphs and stadium anthems by A.R. Rahman.',
+        files: [
+          'Maidaan (2024).mp4',
+          'Sachin A Billion Dream (2017).mp4',
+          'Pelé (2016) .mp4',
+          'Bigil (2019).mp4',
+          'Lal Salaam (2024).mp4',
+          'Million Dollar Arm (2014).mp4'
+        ]
+      },
+      {
+        id: 'arr-312',
+        number: 312,
+        name: 'SuperStar',
+        color: '#382412',
+        desc: 'Superstar Rajinikanth & A.R. Rahman legendary mass blockbusters.',
+        files: [
+          'Baba (2002).mp4',
+          'Sivaji (2007).mp4',
+          'Enthiran (2010) - Tamil.mp4',
+          '2.0 (2018).mp4',
+          'Lingaa (2014).mp4',
+          'Kochadaiiyaan (2014).mp4',
+          'Muthu (1995).mp4',
+          'Padayappa (1999).mp4'
+        ]
+      },
+      {
+        id: 'arr-313',
+        number: 313,
+        name: 'Political',
+        color: '#34181c',
+        desc: 'Powerful socio-political dramas elevated by A.R. Rahman’s rousing scores.',
+        files: [
+          'Maamannan (2023).mp4',
+          'Sarkar (2018).mp4',
+          'Indira (1995).mp4',
+          'Aayutha Ezhuthu (2004).mp4'
+        ]
+      },
+      {
+        id: 'arr-314',
+        number: 314,
+        name: 'Maa',
+        color: '#331c38',
+        desc: 'Emotional stories celebrating motherhood, family, and warmth.',
+        files: [
+          'Mom (2017).mp4',
+          'Mimi (2021).mp4',
+          'New (2004).mp4',
+          'Pavithra (1994).mp4'
+        ]
+      },
+      {
+        id: 'arr-315',
+        number: 315,
+        name: 'International',
+        color: '#162c46',
+        desc: 'Academy Award & global cinema masterpieces scored by A.R. Rahman.',
+        files: [
+          'The Hundred Foot Journey (2014).mp4',
+          "Viceroy's House (2017).mp4",
+          'Couples Retreat (2009).mp4',
+          'Million Dollar Arm (2014).mp4',
+          'Slumdog Millionaire (2008).mp4',
+          'Blinded by the Light (2019).mp4',
+          '127 Hours (2010).mp4'
+        ]
+      }
+    ];
+
+    function cleanMovieTitle(rawFilename) {
+      return String(rawFilename || '')
+        .replace(/\.mp4$/i, '')
+        .replace(/\(\d{4}\)/g, '')
+        .replace(/-\s*(Tamil|Remastered)/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let activeChannelIndex = 0;
+    const channelPlaylists = {};
+    let archiveFileMap = null;
+    let currentPlaylist = [];
+    let currentMovieIndex = 0;
+    let crtEnabled = false;
+    let isSeeking = false;
+    let hudHideTimer = null;
+
+    const videoEl = document.getElementById('tv-video');
+    const loaderEl = document.getElementById('player-loader');
+    const loaderTextEl = document.getElementById('loader-text');
+    const loaderSubtextEl = document.getElementById('loader-subtext');
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function getChannelLogoSVG(ch) {
+      const id = ch.id;
+      if (id === 'arr-301') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="28" text-anchor="middle" fill="#f43f5e" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="22" letter-spacing="1.5">MADRAS</text><text x="110" y="50" text-anchor="middle" fill="#fde047" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="13" letter-spacing="3">TALKIES</text></svg>`;
+      }
+      if (id === 'arr-302') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#60a5fa" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">THE</text><text x="110" y="50" text-anchor="middle" fill="#ffffff" stroke="#1d4ed8" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="22">BIG PICTURE</text></svg>`;
+      }
+      if (id === 'arr-303') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="40" text-anchor="middle" fill="#c084fc" stroke="#1e1b4b" stroke-width="3" paint-order="stroke" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="27">Aaromalae</text></svg>`;
+      }
+      if (id === 'arr-304') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="40" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="24" letter-spacing="1">SAFARNAMA</text></svg>`;
+      }
+      if (id === 'arr-305') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="34" text-anchor="middle" fill="#facc15" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="28">KSR</text><text x="110" y="53" text-anchor="middle" fill="#fef08a" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" letter-spacing="4">GOLD</text></svg>`;
+      }
+      if (id === 'arr-306') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="29" text-anchor="middle" fill="#fb7185" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="20">Love &amp; Love</text><text x="110" y="50" text-anchor="middle" fill="#fda4af" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" letter-spacing="3">ONLY</text></svg>`;
+      }
+      if (id === 'arr-307') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#34d399" stroke="#022c22" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="26" letter-spacing="1">♪ MUSICAL</text></svg>`;
+      }
+      if (id === 'arr-308') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#38bdf8" stroke="#082f49" stroke-width="3" paint-order="stroke" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="26" letter-spacing="2">SCI-FI</text></svg>`;
+      }
+      if (id === 'arr-309') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#fbbf24" stroke="#451a03" stroke-width="3.5" paint-order="stroke" font-family="Georgia, serif" font-weight="700" font-size="26" letter-spacing="1.5">EmperAR</text></svg>`;
+      }
+      if (id === 'arr-310') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#eab308" stroke="#1c1917" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="1.2">SurvivAR</text></svg>`;
+      }
+      if (id === 'arr-311') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#4ade80" stroke="#052e16" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="26" letter-spacing="2">SPORTS</text></svg>`;
+      }
+      if (id === 'arr-312') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="25" text-anchor="middle" fill="#fde047" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">★ RAJINI ★</text><text x="110" y="50" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="23" letter-spacing="1">SUPERSTAR</text></svg>`;
+      }
+      if (id === 'arr-313') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#f87171" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="1.5">POLITICAL</text></svg>`;
+      }
+      if (id === 'arr-314') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="42" text-anchor="middle" fill="#f472b6" stroke="#3b0764" stroke-width="3" paint-order="stroke" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="31">Maa</text></svg>`;
+      }
+      if (id === 'arr-315') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#7dd3fc" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="10" letter-spacing="2.5">GLOBAL CINEMA</text><text x="110" y="49" text-anchor="middle" fill="#ffffff" stroke="#0c4a6e" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="18" letter-spacing="0.8">INTERNATIONAL</text></svg>`;
+      }
+      return `<div class="font-display text-xs font-bold text-white text-center truncate px-1">${ch.name}</div>`;
+    }
+
+    /**
+     * Fetch Archive.org metadata once to resolve exact filenames & runtimes
+     */
+    async function ensureArchiveMetadata() {
+      if (archiveFileMap) return archiveFileMap;
+      archiveFileMap = new Map();
+      try {
+        const res = await fetch(`https://archive.org/metadata/${ARCHIVE_ID}`);
+        const data = await res.json();
+        const files = Array.isArray(data.files) ? data.files : [];
+        for (const f of files) {
+          if (!f.name) continue;
+          const normKey = f.name.toLowerCase().replace(/\s+/g, ' ').trim();
+          archiveFileMap.set(normKey, {
+            exactName: f.name,
+            duration: parseFloat(f.length) || 9000
+          });
+        }
+      } catch (e) {}
+      return archiveFileMap;
+    }
+
+    async function buildChannelPlaylist(ch) {
+      if (channelPlaylists[ch.id] && channelPlaylists[ch.id].length > 0) {
+        return channelPlaylists[ch.id];
+      }
+      const metaMap = await ensureArchiveMetadata();
+      const items = ch.files.map(rawName => {
+        const normKey = rawName.toLowerCase().replace(/\s+/g, ' ').trim();
+        const matched = metaMap.get(normKey);
+        const exactFile = matched ? matched.exactName : rawName.trim();
+        return {
+          title: cleanMovieTitle(exactFile),
+          rawFile: exactFile,
+          url: `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(exactFile)}`,
+          duration: matched ? matched.duration : 9000
+        };
+      });
+
+      const shuffled = shuffleArray(items);
+      channelPlaylists[ch.id] = shuffled;
+      return shuffled;
+    }
+
+    async function tuneToChannel(index, jumpToRandomScene = true, specificMovieIndex = null) {
+      if (!isBrowserAuthorized()) return;
+      if (index < 0) index = ARR_CHANNELS.length - 1;
+      if (index >= ARR_CHANNELS.length) index = 0;
+      activeChannelIndex = index;
+
+      const ch = ARR_CHANNELS[activeChannelIndex];
+      loaderEl.classList.remove('hidden');
+      loaderTextEl.textContent = `Tuning CH ${ch.number} — ${ch.name}`;
+      loaderSubtextEl.textContent = 'Syncing A.R. Rahman cinema feed...';
+
+      document.getElementById('osd-ch-num').textContent = `CH ${ch.number}`;
+      document.getElementById('osd-ch-name').textContent = ch.name;
+      document.getElementById('osd-logo-slot').innerHTML = getChannelLogoSVG(ch);
+      document.getElementById('fs-ch-number').textContent = ch.number;
+      document.getElementById('fs-now-logo').innerHTML = getChannelLogoSVG(ch);
+      document.getElementById('meta-brand-logo').innerHTML = getChannelLogoSVG(ch);
+
+      renderEPG();
+
+      const list = await buildChannelPlaylist(ch);
+      currentPlaylist = list;
+      if (specificMovieIndex !== null && list[specificMovieIndex]) {
+        currentMovieIndex = specificMovieIndex;
+      } else {
+        currentMovieIndex = Math.floor(Math.random() * list.length);
+      }
+
+      playCurrentMovie(jumpToRandomScene);
+    }
+
+    function playCurrentMovie(jumpToRandomScene = true) {
+      const ch = ARR_CHANNELS[activeChannelIndex];
+      const movie = currentPlaylist[currentMovieIndex] || { title: ch.name, url: '', duration: 9000 };
+      const nextMovie = currentPlaylist[(currentMovieIndex + 1) % currentPlaylist.length] || movie;
+
+      document.getElementById('meta-movie-title').textContent = movie.title;
+      document.getElementById('meta-channel-subtitle').textContent = `${ch.name} • Feature Presentation`;
+      const mins = Math.max(60, Math.round((movie.duration || 9000) / 60));
+      document.getElementById('meta-runtime').textContent = `${mins} min`;
+      document.getElementById('meta-description').textContent = ch.desc;
+
+      document.getElementById('fs-now-title').textContent = movie.title;
+      document.getElementById('fs-next-title').textContent = nextMovie.title;
+
+      const now = new Date();
+      const end = new Date(now.getTime() + mins * 60000);
+      const fmt = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      document.getElementById('meta-air-window').textContent = `${fmt(now)} - ${fmt(end)}   ${ch.number} ${ch.name.toUpperCase()}`;
+
+      videoEl.src = movie.url;
+
+      videoEl.onloadedmetadata = () => {
+        loaderEl.classList.add('hidden');
+        if (jumpToRandomScene && isFinite(videoEl.duration) && videoEl.duration > 60) {
+          const minOffset = videoEl.duration * 0.08;
+          const maxOffset = videoEl.duration * 0.80;
+          videoEl.currentTime = minOffset + Math.random() * (maxOffset - minOffset);
+        }
+        videoEl.play().catch(() => {});
+      };
+
+      videoEl.onerror = () => {
+        showToast(`Skipping unavailable stream: ${movie.title}`);
+        playNextInQueue();
+      };
+
+      videoEl.onended = () => {
+        playNextInQueue();
+      };
+    }
+
+    function playNextInQueue() {
+      if (!currentPlaylist.length) return;
+      currentMovieIndex = (currentMovieIndex + 1) % currentPlaylist.length;
+      playCurrentMovie(false);
+      renderEPG();
+    }
+
+    function prevChannel() { tuneToChannel(activeChannelIndex - 1, true); }
+    function nextChannel() { tuneToChannel(activeChannelIndex + 1, true); }
+
+    function jumpRandomScene() {
+      if (isFinite(videoEl.duration) && videoEl.duration > 30) {
+        videoEl.currentTime = videoEl.duration * (0.08 + Math.random() * 0.78);
+        showToast('Jumped to random scene');
+      }
+    }
+
+    function skipSeconds(delta) {
+      if (isFinite(videoEl.duration)) {
+        videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + delta));
+      }
+    }
+
+    function togglePlayPause() {
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+        document.getElementById('fs-playpause-btn').textContent = '⏸';
+      } else {
+        videoEl.pause();
+        document.getElementById('fs-playpause-btn').textContent = '▶';
+      }
+    }
+
+    function unmuteVideo(e) {
+      if (e) e.stopPropagation();
+      videoEl.muted = false;
+      document.getElementById('unmute-cta').classList.add('hidden');
+      document.getElementById('mute-btn').textContent = '🔊';
+      document.getElementById('fs-mute-btn').textContent = '🔊';
+    }
+
+    function toggleMute() {
+      videoEl.muted = !videoEl.muted;
+      const icon = videoEl.muted ? '🔇' : '🔊';
+      document.getElementById('mute-btn').textContent = icon;
+      document.getElementById('fs-mute-btn').textContent = icon;
+      if (!videoEl.muted) {
+        document.getElementById('unmute-cta').classList.add('hidden');
+      }
+    }
+
+    function toggleCRT() {
+      crtEnabled = !crtEnabled;
+      document.getElementById('crt-layer').classList.toggle('hidden', !crtEnabled);
+      showToast(crtEnabled ? 'CRT Scanlines ON' : 'CRT Scanlines OFF');
+    }
+
+    function formatTimeSec(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    videoEl.addEventListener('timeupdate', () => {
+      if (isSeeking || !isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+      const ratio = Math.round((videoEl.currentTime / videoEl.duration) * 1000);
+      document.getElementById('seek-slider').value = ratio;
+      document.getElementById('fs-seek-slider').value = ratio;
+      const curStr = formatTimeSec(videoEl.currentTime);
+      const durStr = formatTimeSec(videoEl.duration);
+      document.getElementById('time-elapsed').textContent = curStr;
+      document.getElementById('time-duration').textContent = durStr;
+      document.getElementById('fs-start-time').textContent = curStr;
+      document.getElementById('fs-end-time').textContent = durStr;
+    });
+
+    function handleSeekInput(val) {
+      isSeeking = true;
+      if (isFinite(videoEl.duration) && videoEl.duration > 0) {
+        const previewSec = (val / 1000) * videoEl.duration;
+        document.getElementById('time-elapsed').textContent = formatTimeSec(previewSec);
+        document.getElementById('fs-start-time').textContent = formatTimeSec(previewSec);
+      }
+    }
+
+    function handleSeekCommit(val) {
+      if (isFinite(videoEl.duration) && videoEl.duration > 0) {
+        videoEl.currentTime = (val / 1000) * videoEl.duration;
+      }
+      isSeeking = false;
+    }
+
+    async function toggleFullscreen() {
+      const wrapper = document.getElementById('player-wrapper');
+      const fsHud = document.getElementById('fullscreen-hud');
+      const stdControls = document.getElementById('standard-controls');
+      const isCurrentlyFs = document.fullscreenElement || wrapper.classList.contains('is-theater');
+
+      if (!isCurrentlyFs) {
+        document.body.classList.add('fs-active');
+        try {
+          if (wrapper.requestFullscreen) {
+            await wrapper.requestFullscreen();
+          } else {
+            wrapper.classList.add('is-theater');
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {
+          wrapper.classList.add('is-theater');
+        }
+        fsHud.classList.remove('hidden');
+        stdControls.classList.add('hidden');
+        wakeFullscreenHUD();
+      } else {
+        document.body.classList.remove('fs-active');
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch (e) {}
+        wrapper.classList.remove('is-theater');
+        fsHud.classList.add('hidden');
+        stdControls.classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const wrapper = document.getElementById('player-wrapper');
+      const fsHud = document.getElementById('fullscreen-hud');
+      const stdControls = document.getElementById('standard-controls');
+      if (!document.fullscreenElement && !wrapper.classList.contains('is-theater')) {
+        document.body.classList.remove('fs-active');
+        fsHud.classList.add('hidden');
+        stdControls.classList.remove('hidden');
+      }
+    });
+
+    function wakeFullscreenHUD() {
+      const fsHud = document.getElementById('fullscreen-hud');
+      if (fsHud.classList.contains('hidden')) return;
+      fsHud.style.opacity = '1';
+      clearTimeout(hudHideTimer);
+      hudHideTimer = setTimeout(() => {
+        if (!videoEl.paused) {
+          fsHud.style.opacity = '0';
+        }
+      }, 3500);
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const str = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const epgClock = document.getElementById('epg-live-clock');
+      const hdrClock = document.getElementById('header-clock');
+      if (epgClock) epgClock.textContent = str;
+      if (hdrClock) hdrClock.textContent = str;
+    }
+
+    function renderTimeSlotsHeader() {
+      const container = document.getElementById('epg-time-slots');
+      if (!container) return;
+      const now = new Date();
+      now.setMinutes(now.getMinutes() < 30 ? 0 : 30, 0, 0);
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        const slot = new Date(now.getTime() + i * 30 * 60000);
+        const label = slot.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        html += `<div class="min-w-[220px] px-3 py-2 border-r border-white/10 font-bold">${label}</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderEPG() {
+      renderTimeSlotsHeader();
+      const rowsEl = document.getElementById('epg-rows');
+      if (!rowsEl) return;
+
+      rowsEl.innerHTML = ARR_CHANNELS.map((ch, idx) => {
+        const isActive = idx === activeChannelIndex;
+        const list = channelPlaylists[ch.id] || ch.files.map(f => ({ title: cleanMovieTitle(f), duration: 9000 }));
+        const slots = list.slice(0, 6);
+
+        const blocksHtml = slots.map((item, sIdx) => {
+          const isNow = isActive && sIdx === 0;
+          const mins = Math.max(90, Math.round((item.duration || 9000) / 60));
+          const widthPx = 310;
+
+          return `
+            <button
+              onclick="tuneToChannel(${idx}, true, ${sIdx})"
+              style="min-width:${widthPx}px; max-width:${widthPx}px; background-color:${isNow ? '#facc15' : ch.color};"
+              class="h-16 px-3 py-2 text-left border-r border-black/40 flex flex-col justify-center transition hover:brightness-110 cursor-pointer ${isNow ? 'text-slate-950 font-bold' : 'text-white'}"
+            >
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-xs font-semibold truncate">${item.title}</span>
+                ${sIdx === 0 ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono-tv font-bold ${isNow ? 'bg-slate-950 text-amber-300' : 'bg-black/40 text-amber-200'}">LIVE</span>` : ''}
+              </div>
+              <div class="font-mono-tv text-[10px] mt-0.5 ${isNow ? 'text-slate-800' : 'text-slate-300/80'}">
+                A.R. Rahman • HD
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex items-stretch ${isActive ? 'bg-amber-400/10' : 'bg-[#090c14]'}">
+            <button
+              onclick="tuneToChannel(${idx}, true)"
+              class="sticky left-0 z-20 w-36 sm:w-48 flex-shrink-0 px-2.5 py-1.5 flex items-center gap-2 border-r border-white/10 ${isActive ? 'bg-[#1a1f33]' : 'bg-[#0d111d]'} hover:bg-[#161c2e] cursor-pointer text-left"
+            >
+              <span class="font-mono-tv text-[11px] font-bold text-amber-300 w-7 flex-shrink-0">${ch.number}</span>
+              <div class="flex-1 h-11 flex items-center justify-center overflow-hidden">
+                ${getChannelLogoSVG(ch)}
+              </div>
+            </button>
+            <div class="flex-1 flex items-stretch overflow-x-auto">
+              ${blocksHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function prefetchAllChannelPlaylists() {
+      for (const ch of ARR_CHANNELS) {
+        await buildChannelPlaylist(ch);
+      }
+      renderEPG();
+    }
+
+    function switchBottomTab(tab) {
+      const views = ['livetv', 'ondemand', 'movies', 'search'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tab);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          if (v === tab) {
+            navBtn.classList.add('text-amber-300', 'bg-amber-400/10');
+            navBtn.classList.remove('text-slate-400');
+          } else {
+            navBtn.classList.remove('text-amber-300', 'bg-amber-400/10');
+            navBtn.classList.add('text-slate-400');
+          }
+        }
+      });
+
+      if (tab === 'ondemand') renderOnDemandHub();
+      if (tab === 'movies') renderMoviesCatalog();
+      if (tab === 'search') renderGlobalSearch();
+    }
+
+    function renderOnDemandHub() {
+      const strip = document.getElementById('od-channels-strip');
+      if (!strip) return;
+      strip.innerHTML = ARR_CHANNELS.map((ch, idx) => `
+        <button onclick="openOnDemandChannel(${idx})" class="rounded-xl bg-[#111522] hover:bg-[#181e30] border border-white/10 p-3 flex flex-col items-center gap-2 cursor-pointer transition">
+          <div class="h-12 w-full flex items-center justify-center">${getChannelLogoSVG(ch)}</div>
+          <span class="font-mono-tv text-[10px] text-slate-400">CH ${ch.number} • ${ch.files.length} Movies</span>
+        </button>
+      `).join('');
+    }
+
+    async function openOnDemandChannel(idx) {
+      const ch = ARR_CHANNELS[idx];
+      const drawer = document.getElementById('od-channel-detail');
+      drawer.classList.remove('hidden');
+      document.getElementById('od-detail-meta').textContent = `CH ${ch.number} • ${ch.files.length} FEATURE FILMS`;
+      document.getElementById('od-detail-title').textContent = ch.name;
+      document.getElementById('od-detail-desc').textContent = ch.desc;
+
+      const list = await buildChannelPlaylist(ch);
+      const grid = document.getElementById('od-movie-grid');
+      grid.innerHTML = list.map((m, mIdx) => `
+        <button onclick="switchBottomTab('livetv'); tuneToChannel(${idx}, false, ${mIdx});" class="rounded-xl bg-[#0b0d14] hover:bg-amber-400/10 border border-white/10 p-3.5 text-left transition cursor-pointer">
+          <div class="font-mono-tv text-[10px] text-amber-300">${ch.name.toUpperCase()}</div>
+          <div class="text-sm font-bold text-white mt-0.5 line-clamp-2">${m.title}</div>
+          <div class="font-mono-tv text-[10px] text-slate-400 mt-1">▶ Watch from beginning</div>
+        </button>
+      `).join('');
+    }
+
+    async function renderMoviesCatalog() {
+      const grid = document.getElementById('movies-grid');
+      if (!grid) return;
+      const query = (document.getElementById('movie-search-input')?.value || '').trim().toLowerCase();
+
+      // Deduplicate unique movies across all 9 channels
+      const uniqueMap = new Map();
+      for (let cIdx = 0; cIdx < ARR_CHANNELS.length; cIdx++) {
+        const ch = ARR_CHANNELS[cIdx];
+        const list = await buildChannelPlaylist(ch);
+        list.forEach((m, mIdx) => {
+          const key = m.title.toLowerCase();
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, { movie: m, chIdx: cIdx, mIdx, ch });
+          }
+        });
+      }
+
+      const entries = Array.from(uniqueMap.values()).filter(entry =>
+        entry.movie.title.toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = entries.map(entry => `
+        <div class="rounded-2xl bg-gradient-to-b from-[#182038] to-[#0d111c] border border-white/10 p-3.5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex justify-between font-mono-tv text-[9px] text-slate-300">
+              <span class="px-1.5 py-0.5 rounded bg-black/40">HD</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/40 text-amber-300">CH ${entry.ch.number}</span>
+            </div>
+            <div class="h-11 flex items-center justify-center">
+              ${getChannelLogoSVG(entry.ch)}
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-white text-center line-clamp-2">${entry.movie.title}</div>
+          </div>
+          <button onclick="switchBottomTab('livetv'); tuneToChannel(${entry.chIdx}, false, ${entry.mIdx});" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer transition">
+            ▶ Watch Movie
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function renderGlobalSearch() {
+      const q = (document.getElementById('global-search-input')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      if (!box) return;
+      if (!q) {
+        box.innerHTML = '<div class="text-xs text-slate-500">Type a movie or channel name to search across all 15 A.R. Rahman channels.</div>';
+        return;
+      }
+
+      const results = [];
+      for (let cIdx = 0; cIdx < ARR_CHANNELS.length; cIdx++) {
+        const ch = ARR_CHANNELS[cIdx];
+        const list = await buildChannelPlaylist(ch);
+        list.forEach((m, mIdx) => {
+          if (m.title.toLowerCase().includes(q) || ch.name.toLowerCase().includes(q)) {
+            results.push({ movie: m, ch, cIdx, mIdx });
+          }
+        });
+      }
+
+      box.innerHTML = results.slice(0, 30).map(r => `
+        <button onclick="switchBottomTab('livetv'); tuneToChannel(${r.cIdx}, false, ${r.mIdx});" class="w-full rounded-xl bg-[#111522] hover:bg-[#192034] border border-white/10 p-3 flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="font-mono-tv text-[10px] text-amber-300">CH ${r.ch.number} • ${r.ch.name}</div>
+            <div class="text-sm font-bold text-white">${r.movie.title}</div>
+          </div>
+          <span class="text-xs font-bold text-amber-300">Watch Movie →</span>
+        </button>
+      `).join('') || '<div class="text-xs text-slate-500">No matching movies found.</div>';
+    }
+
+    let appBooted = false;
+    function startArrSApp() {
+      if (appBooted) {
+        if (videoEl && videoEl.paused && videoEl.src) {
+          videoEl.play().catch(() => {});
+        }
+        return;
+      }
+      appBooted = true;
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+      renderEPG();
+      tuneToChannel(0, true);
+      prefetchAllChannelPlaylists();
+    }
+
+    window.addEventListener('load', () => {
+      const authorized = applyAuthorizationState();
+      if (authorized) {
+        startArrSApp();
+      }
+    });
+  </script>
+</body>
+</html>
