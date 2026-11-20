@@ -1211,10 +1211,19 @@
 
       videoEl.onloadedmetadata = () => {
         loaderEl.classList.add('hidden');
-        if (jumpToRandomScene && isFinite(videoEl.duration) && videoEl.duration > 60) {
-          const minOffset = videoEl.duration * 0.08;
-          const maxOffset = videoEl.duration * 0.80;
-          videoEl.currentTime = minOffset + Math.random() * (maxOffset - minOffset);
+        if (isFinite(videoEl.duration) && videoEl.duration > 60) {
+          movie.duration = videoEl.duration;
+          const actualMins = Math.max(1, Math.round(videoEl.duration / 60));
+          document.getElementById('meta-runtime').textContent = `${actualMins} min`;
+          const endActual = new Date(Date.now() + (jumpToRandomScene ? (videoEl.duration * 0.5) : videoEl.duration) * 1000);
+          document.getElementById('meta-air-window').textContent = `${fmt(now)} - ${fmt(endActual)}   ${ch.number} ${ch.name.toUpperCase()}`;
+          renderEPG();
+
+          if (jumpToRandomScene) {
+            const minOffset = videoEl.duration * 0.08;
+            const maxOffset = videoEl.duration * 0.80;
+            videoEl.currentTime = minOffset + Math.random() * (maxOffset - minOffset);
+          }
         }
         videoEl.play().catch(() => {});
       };
@@ -1224,6 +1233,7 @@
         playNextInQueue();
       };
 
+      // Advance to the next movie only after the current movie finishes its full actual runtime
       videoEl.onended = () => {
         playNextInQueue();
       };
@@ -1403,10 +1413,11 @@
       const now = new Date();
       now.setMinutes(now.getMinutes() < 30 ? 0 : 30, 0, 0);
       let html = '';
-      for (let i = 0; i < 6; i++) {
+      // 30-min slot = 120px (4px per minute) so full-length movies span across multiple time slots
+      for (let i = 0; i < 16; i++) {
         const slot = new Date(now.getTime() + i * 30 * 60000);
         const label = slot.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        html += `<div class="min-w-[220px] px-3 py-2 border-r border-white/10 font-bold">${label}</div>`;
+        html += `<div class="min-w-[120px] max-w-[120px] px-3 py-2 border-r border-white/10 font-bold">${label}</div>`;
       }
       container.innerHTML = html;
     }
@@ -1423,8 +1434,9 @@
 
         const blocksHtml = slots.map((item, sIdx) => {
           const isNow = isActive && sIdx === 0;
-          const mins = Math.max(90, Math.round((item.duration || 9000) / 60));
-          const widthPx = 310;
+          const mins = Math.max(60, Math.round((item.duration || 9000) / 60));
+          // Proportional width at 4px per minute (120px = 30 mins, 240px = 1 hr, 600px = 2.5 hrs)
+          const widthPx = Math.max(360, mins * 4);
 
           return `
             <button
@@ -1437,7 +1449,7 @@
                 ${sIdx === 0 ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono-tv font-bold ${isNow ? 'bg-slate-950 text-amber-300' : 'bg-black/40 text-amber-200'}">LIVE</span>` : ''}
               </div>
               <div class="font-mono-tv text-[10px] mt-0.5 ${isNow ? 'text-slate-800' : 'text-slate-300/80'}">
-                A.R. Rahman • HD
+                A.R. Rahman • ${mins} min • HD
               </div>
             </button>
           `;
