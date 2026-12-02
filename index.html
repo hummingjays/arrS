@@ -407,7 +407,7 @@
         <div class="space-y-2 max-w-xl">
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-mono-tv text-[10px] font-bold uppercase tracking-wider">ON DEMAND HUB</span>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">A.R. Rahman Movie Channels On Demand</h2>
-          <p class="text-xs sm:text-sm text-slate-300">Select any curated channel below to inspect its full lineup and play any movie from the beginning.</p>
+          <p class="text-xs sm:text-sm text-slate-300">Tap any curated channel below to open its movie lineup right on screen and play from the beginning.</p>
         </div>
         <button onclick="switchBottomTab('movies')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer transition">
           All Movies →
@@ -416,21 +416,52 @@
 
       <div class="space-y-2.5">
         <h3 class="font-display text-base font-bold text-white">Curated Movie Channels</h3>
-        <div id="od-channels-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        <div id="od-channels-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
-      <div id="od-channel-detail" class="hidden rounded-2xl bg-[#111420] border border-white/15 p-4 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3">
+      <!-- Dedicated ARR Movies Full Archive Section -->
+      <div class="space-y-3 pt-2 border-t border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <div id="od-detail-meta" class="font-mono-tv text-[11px] text-amber-300">CH 301 • CURATED LINEUP</div>
-            <h3 id="od-detail-title" class="font-display text-2xl font-bold text-white">Channel Name</h3>
-            <p id="od-detail-desc" class="text-xs text-slate-300 mt-1 max-w-2xl"></p>
+            <span class="font-mono-tv text-[10px] font-bold tracking-widest text-amber-300 uppercase">CH 316 • COMPLETE COLLECTION</span>
+            <h3 class="font-display text-xl font-bold text-white">ARR Movies</h3>
           </div>
-          <button onclick="document.getElementById('od-channel-detail').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white cursor-pointer">Close ✕</button>
+          <input
+            id="od-arr-movies-filter"
+            type="text"
+            oninput="renderOnDemandAllARRMovies()"
+            placeholder="Search all ARR Movies..."
+            class="rounded-xl bg-[#111420] border border-white/15 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-64"
+          />
         </div>
-        <div id="od-movie-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        <div id="od-arr-movies-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
       </div>
     </main>
+
+    <!-- On Demand Channel Lineup Modal (Immediate Viewport Overlay) -->
+    <div id="od-channel-modal" onclick="if(event.target===this) closeOnDemandChannelModal()" class="fixed inset-0 z-[9990] hidden bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full sm:max-w-3xl max-h-[84dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#111420] border border-amber-400/25 shadow-[0_24px_64px_rgba(0,0,0,0.9)] overflow-hidden">
+        <div class="flex-shrink-0 px-4 sm:px-6 py-4 bg-gradient-to-r from-[#181d30] to-[#111420] border-b border-white/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="od-modal-logo" class="w-20 sm:w-28 h-10 sm:h-12 flex-shrink-0 flex items-center justify-center bg-black/30 rounded-xl p-1 border border-white/10"></div>
+            <div class="min-w-0">
+              <div id="od-detail-meta" class="font-mono-tv text-[10px] sm:text-[11px] font-bold text-amber-300">CH 301 • CURATED LINEUP</div>
+              <h3 id="od-detail-title" class="font-display text-lg sm:text-2xl font-bold text-white truncate">Channel Name</h3>
+              <p id="od-detail-desc" class="text-[11px] sm:text-xs text-slate-300 line-clamp-1 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button id="od-modal-tune-btn" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer transition">
+              📺 Watch Live
+            </button>
+            <button onclick="closeOnDemandChannelModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div id="od-movie-grid" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
 
     <!-- ==================== ALL MOVIES VIEW ==================== -->
     <main id="view-movies" class="hidden flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 pb-24 space-y-4 max-w-6xl mx-auto w-full">
@@ -774,7 +805,7 @@
 
     /**
      * ============================================================================
-     * arrS — 9 CURATED A.R. RAHMAN MOVIE CHANNELS
+     * arrS — 15 CURATED A.R. RAHMAN MOVIE CHANNELS
      * Source Archive: https://archive.org/details/ARRMovies
      * ============================================================================
      */
@@ -1019,6 +1050,101 @@
           'Blinded by the Light (2019).mp4',
           '127 Hours (2010).mp4'
         ]
+      },
+      {
+        id: 'arr-316',
+        number: 316,
+        name: 'ARR Movies',
+        color: '#2d1c3d',
+        desc: '24/7 continuous shuffle of every A.R. Rahman film in the ARRMovies archive.',
+        isAllArchive: true,
+        files: [
+          '127 Hours (2010).mp4',
+          '2.0 (2018).mp4',
+          '24 (2016).mp4',
+          '99 Songs (2019).mp4',
+          'Aayutha Ezhuthu (2004).mp4',
+          'Achcham Yenbadhu Madamaiyada (2016).mp4',
+          'Alai Payuthey (2000).mp4',
+          'Amar Singh Chamkila (2024).mp4',
+          'Ayalaan (2024).mp4',
+          'Baba (2002).mp4',
+          'Bigil (2019).mp4',
+          'Blinded by the Light (2019).mp4',
+          'Bombay (1995) .mp4',
+          'Boys (2003) - Remastered.mp4',
+          'Chekka Chivantha Vaanam (2018) .mp4',
+          'Chhaava (2025).mp4',
+          'Couples Retreat (2009).mp4',
+          'Dil Se (1998) - Tamil.mp4',
+          'Duet (1994) .mp4',
+          'Enakku 20 Unakku18 (2003).mp4',
+          'Enthiran (2010) - Tamil.mp4',
+          'Gentleman (1993).mp4',
+          'Guru (2007) .mp4',
+          'Highway (2014).mp4',
+          'I (2015).mp4',
+          'Indian (1996).mp4',
+          'Indira (1995).mp4',
+          'Iruvar (1997).mp4',
+          'Jaane Tu...Ya Jaane Na (2008).mp4',
+          'Jeans (1998).mp4',
+          'Jodhaa Akbar (2008).mp4',
+          'Jodi (1999) .mp4',
+          'Kaatru Veliyidai (2017).mp4',
+          'Kaaviya Thalaivan (2014).mp4',
+          'Kadal (2013).mp4',
+          'Kadhal Desam (1996).mp4',
+          'Kadhal Virus (2002).mp4',
+          'Kadhalan (1994).mp4',
+          'Kadhalikka Neramillai (2025).mp4',
+          'Kandukondain Kandukondain (2000).mp4',
+          'Kannathil Muthamittal (2002).mp4',
+          'Kochadaiiyaan (2014).mp4',
+          'Lal Salaam (2024).mp4',
+          'Lingaa (2014).mp4',
+          'Maamannan (2023).mp4',
+          'Maidaan (2024).mp4',
+          'Main Vaapas Aaunga (2026).mp4',
+          'Malayankunju (2022).mp4',
+          'Maryan (2013).mp4',
+          'Mili (2022).mp4',
+          'Million Dollar Arm (2014).mp4',
+          'Mimi (2021).mp4',
+          'Mohenjo Daro (2016).mp4',
+          'Mom (2017).mp4',
+          'Mudhalvan (1999).mp4',
+          'Muthu (1995).mp4',
+          'Nani (2004).mp4',
+          'Nayak The Real Hero (2001).mp4',
+          'New (2004).mp4',
+          'O Kadhal Kanmani (2015).mp4',
+          'Padayappa (1999).mp4',
+          'Pavithra (1994).mp4',
+          'Pelé (2016) .mp4',
+          'Ponniyin Selvan 1 (2022).mp4',
+          'Ponniyin Selvan 2 (2023).mp4',
+          'Raanjhanaa (2013).mp4',
+          'Rockstar (2011).mp4',
+          'Sachin A Billion Dream (2017).mp4',
+          'Sangamam (1999) .mp4',
+          'Sarkar (2018).mp4',
+          'Sarvam Thaala Mayam (2018).mp4',
+          'Sillunu Oru Kaadhal (2006).mp4',
+          'Sivaji (2007).mp4',
+          'Slumdog Millionaire (2008).mp4',
+          'Taal (1999).mp4',
+          'Tamasha (2015).mp4',
+          'The Goat Life (2024).mp4',
+          'The Hundred Foot Journey (2014).mp4',
+          'Thenali (2000).mp4',
+          'Thug Life (2025) .mp4',
+          'Vendhu Thanindhathu Kaadu (2022).mp4',
+          "Viceroy's House (2017).mp4",
+          'Vinnaithaandi Varuvaayaa (2010).mp4',
+          'Ye Maaya Chesave (2010).mp4',
+          'Yuva (2004).mp4'
+        ]
       }
     ];
 
@@ -1042,12 +1168,17 @@
 
     let activeChannelIndex = 0;
     const channelPlaylists = {};
-    let archiveFileMap = null;
+    let archiveMetaState = null;
+    let archiveMetaPromise = null;
     let currentPlaylist = [];
     let currentMovieIndex = 0;
     let crtEnabled = false;
     let isSeeking = false;
     let hudHideTimer = null;
+    let activeStreamCandidates = [];
+    let activeCandidateIdx = 0;
+    let streamLoadGeneration = 0;
+    let streamTimeoutTimer = null;
 
     const videoEl = document.getElementById('tv-video');
     const loaderEl = document.getElementById('player-loader');
@@ -1066,94 +1197,293 @@
     function getChannelLogoSVG(ch) {
       const id = ch.id;
       if (id === 'arr-301') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="28" text-anchor="middle" fill="#f43f5e" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="22" letter-spacing="1.5">MADRAS</text><text x="110" y="50" text-anchor="middle" fill="#fde047" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="13" letter-spacing="3">TALKIES</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="28" text-anchor="middle" fill="#f43f5e" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="22" letter-spacing="1.5">MADRAS</text><text x="110" y="50" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" letter-spacing="3">TALKIES</text></svg>`;
       }
       if (id === 'arr-302') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#60a5fa" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">THE</text><text x="110" y="50" text-anchor="middle" fill="#ffffff" stroke="#1d4ed8" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="22">BIG PICTURE</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">THE</text><text x="110" y="50" text-anchor="middle" fill="#ffffff" stroke="#1d4ed8" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="22">BIG PICTURE</text></svg>`;
       }
       if (id === 'arr-303') {
         return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="40" text-anchor="middle" fill="#c084fc" stroke="#1e1b4b" stroke-width="3" paint-order="stroke" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="27">Aaromalae</text></svg>`;
       }
       if (id === 'arr-304') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="40" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="24" letter-spacing="1">SAFARNAMA</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="40" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="24" letter-spacing="1">SAFARNAMA</text></svg>`;
       }
       if (id === 'arr-305') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="34" text-anchor="middle" fill="#facc15" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="28">KSR</text><text x="110" y="53" text-anchor="middle" fill="#fef08a" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" letter-spacing="4">GOLD</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="34" text-anchor="middle" fill="#facc15" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="28">KSR</text><text x="110" y="53" text-anchor="middle" fill="#fef08a" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" letter-spacing="4">GOLD</text></svg>`;
       }
       if (id === 'arr-306') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="29" text-anchor="middle" fill="#fb7185" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="20">Love &amp; Love</text><text x="110" y="50" text-anchor="middle" fill="#fda4af" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" letter-spacing="3">ONLY</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="29" text-anchor="middle" fill="#fb7185" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="20">Love &amp; Love</text><text x="110" y="50" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" letter-spacing="3">ONLY</text></svg>`;
       }
       if (id === 'arr-307') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#34d399" stroke="#022c22" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="26" letter-spacing="1">♪ MUSICAL</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#34d399" stroke="#022c22" stroke-width="3" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="26" letter-spacing="1">♪ MUSICAL</text></svg>`;
       }
       if (id === 'arr-308') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#38bdf8" stroke="#082f49" stroke-width="3" paint-order="stroke" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="26" letter-spacing="2">SCI-FI</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#38bdf8" stroke="#082f49" stroke-width="3" paint-order="stroke" font-family="JetBrains Mono, monospace" font-weight="700" font-size="26" letter-spacing="2">SCI-FI</text></svg>`;
       }
       if (id === 'arr-309') {
         return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#fbbf24" stroke="#451a03" stroke-width="3.5" paint-order="stroke" font-family="Georgia, serif" font-weight="700" font-size="26" letter-spacing="1.5">EmperAR</text></svg>`;
       }
       if (id === 'arr-310') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#eab308" stroke="#1c1917" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="1.2">SurvivAR</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#eab308" stroke="#1c1917" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="24" letter-spacing="1.2">SurvivAR</text></svg>`;
       }
       if (id === 'arr-311') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#4ade80" stroke="#052e16" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="26" letter-spacing="2">SPORTS</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#4ade80" stroke="#052e16" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="26" letter-spacing="2">SPORTS</text></svg>`;
       }
       if (id === 'arr-312') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="25" text-anchor="middle" fill="#fde047" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">★ RAJINI ★</text><text x="110" y="50" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="23" letter-spacing="1">SUPERSTAR</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="25" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" letter-spacing="3">★ RAJINI ★</text><text x="110" y="50" text-anchor="middle" fill="#fb923c" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="23" letter-spacing="1">SUPERSTAR</text></svg>`;
       }
       if (id === 'arr-313') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#f87171" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="900" font-size="24" letter-spacing="1.5">POLITICAL</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="41" text-anchor="middle" fill="#f87171" stroke="#000" stroke-width="3.5" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="24" letter-spacing="1.5">POLITICAL</text></svg>`;
       }
       if (id === 'arr-314') {
         return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="42" text-anchor="middle" fill="#f472b6" stroke="#3b0764" stroke-width="3" paint-order="stroke" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="31">Maa</text></svg>`;
       }
       if (id === 'arr-315') {
-        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#7dd3fc" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="10" letter-spacing="2.5">GLOBAL CINEMA</text><text x="110" y="49" text-anchor="middle" fill="#ffffff" stroke="#0c4a6e" stroke-width="3" paint-order="stroke" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="18" letter-spacing="0.8">INTERNATIONAL</text></svg>`;
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="24" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" letter-spacing="2.5">GLOBAL CINEMA</text><text x="110" y="49" text-anchor="middle" fill="#ffffff" stroke="#0c4a6e" stroke-width="3" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="18" letter-spacing="0.8">INTERNATIONAL</text></svg>`;
+      }
+      if (id === 'arr-316') {
+        return `<svg viewBox="0 0 220 64" class="w-full h-full"><text x="110" y="28" text-anchor="middle" fill="#fbbf24" stroke="#000" stroke-width="3" paint-order="stroke" font-family="Syne, sans-serif" font-weight="800" font-size="22" letter-spacing="2">A.R. RAHMAN</text><text x="110" y="50" text-anchor="middle" fill="#e879f9" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" letter-spacing="3.5">MOVIES</text></svg>`;
       }
       return `<div class="font-display text-xs font-bold text-white text-center truncate px-1">${ch.name}</div>`;
     }
 
     /**
-     * Fetch Archive.org metadata once to resolve exact filenames & runtimes
+     * Normalize strings for fuzzy movie title matching against Archive.org metadata
+     */
+    function normalizeForMatch(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\.(mp4|mkv|webm|ogv|m4v|avi|mov)$/i, '')
+        .replace(/\(\d{4}\)/g, '')
+        .replace(/\b(tamil|hindi|telugu|malayalam|remastered|hd|1080p|720p|480p|x264|x265|hevc|aac|ia)\b/gi, ' ')
+        .replace(/['’".,:;!?&\-_/()[\]]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function encodeArchiveFile(filename) {
+      return encodeURIComponent(filename).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+    }
+
+    /**
+     * Fetch Archive.org metadata once (with retry) to resolve exact filenames, derivatives, servers & runtimes
      */
     async function ensureArchiveMetadata() {
-      if (archiveFileMap) return archiveFileMap;
-      archiveFileMap = new Map();
-      try {
-        const res = await fetch(`https://archive.org/metadata/${ARCHIVE_ID}`);
-        const data = await res.json();
-        const files = Array.isArray(data.files) ? data.files : [];
-        for (const f of files) {
-          if (!f.name) continue;
-          const normKey = f.name.toLowerCase().replace(/\s+/g, ' ').trim();
-          archiveFileMap.set(normKey, {
-            exactName: f.name,
-            duration: parseFloat(f.length) || 9000
-          });
+      if (archiveMetaState && archiveMetaState.allVideos.length > 0) {
+        return archiveMetaState;
+      }
+      if (archiveMetaPromise) {
+        return archiveMetaPromise;
+      }
+
+      archiveMetaPromise = (async () => {
+        const state = {
+          exactMap: new Map(),
+          fuzzyMap: new Map(),
+          allVideos: [],
+          d1: '',
+          d2: '',
+          dir: ''
+        };
+
+        const endpoints = [
+          `https://archive.org/metadata/${ARCHIVE_ID}`,
+          `https://archive.org/metadata/${ARCHIVE_ID}?output=json`
+        ];
+
+        for (const url of endpoints) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 12000);
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const data = await res.json();
+
+            state.d1 = data.d1 || '';
+            state.d2 = data.d2 || '';
+            state.dir = data.dir || '';
+
+            const files = Array.isArray(data.files) ? data.files : [];
+            const videoExts = /\.(mp4|m4v|webm|ogv|mkv)$/i;
+
+            for (const f of files) {
+              if (!f || !f.name || !videoExts.test(f.name)) continue;
+              const isMp4 = /\.mp4$/i.test(f.name);
+              const isDerivative = f.source === 'derivative';
+              const entry = {
+                exactName: f.name,
+                duration: parseFloat(f.length) || 9000,
+                isMp4,
+                isDerivative,
+                size: parseInt(f.size || '0', 10)
+              };
+
+              state.allVideos.push(entry);
+
+              const exactNorm = f.name.toLowerCase().replace(/\s+/g, ' ').trim();
+              state.exactMap.set(exactNorm, entry);
+
+              const fuzzyKey = normalizeForMatch(f.name);
+              if (fuzzyKey) {
+                if (!state.fuzzyMap.has(fuzzyKey)) {
+                  state.fuzzyMap.set(fuzzyKey, []);
+                }
+                state.fuzzyMap.get(fuzzyKey).push(entry);
+              }
+            }
+
+            // Sort fuzzy candidates so browser-native .mp4 files come first
+            for (const [k, list] of state.fuzzyMap.entries()) {
+              list.sort((a, b) => {
+                if (a.isMp4 !== b.isMp4) return a.isMp4 ? -1 : 1;
+                if (a.isDerivative !== b.isDerivative) return a.isDerivative ? 1 : -1;
+                return b.size - a.size;
+              });
+              state.fuzzyMap.set(k, list);
+            }
+
+            if (state.allVideos.length > 0) {
+              archiveMetaState = state;
+              break;
+            }
+          } catch (e) {}
         }
-      } catch (e) {}
-      return archiveFileMap;
+
+        archiveMetaPromise = null;
+        return archiveMetaState || state;
+      })();
+
+      return archiveMetaPromise;
+    }
+
+    function buildCandidateUrlsForMovie(rawName, metaState) {
+      const candidates = [];
+      const seen = new Set();
+
+      const addCandidate = (exactFilename) => {
+        if (!exactFilename) return;
+        const encoded = encodeArchiveFile(exactFilename);
+        const primaryUrl = `https://archive.org/download/${ARCHIVE_ID}/${encoded}`;
+        if (!seen.has(primaryUrl)) {
+          seen.add(primaryUrl);
+          candidates.push(primaryUrl);
+        }
+        if (metaState && metaState.d1 && metaState.dir) {
+          const d1Url = `https://${metaState.d1}${metaState.dir}/${encoded}`;
+          if (!seen.has(d1Url)) {
+            seen.add(d1Url);
+            candidates.push(d1Url);
+          }
+        }
+        if (metaState && metaState.d2 && metaState.dir) {
+          const d2Url = `https://${metaState.d2}${metaState.dir}/${encoded}`;
+          if (!seen.has(d2Url)) {
+            seen.add(d2Url);
+            candidates.push(d2Url);
+          }
+        }
+      };
+
+      const matchedEntries = [];
+      if (metaState) {
+        const exactNorm = rawName.toLowerCase().replace(/\s+/g, ' ').trim();
+        const exactMatch = metaState.exactMap.get(exactNorm);
+        if (exactMatch) matchedEntries.push(exactMatch);
+
+        const fuzzyKey = normalizeForMatch(rawName);
+        const fuzzyMatches = metaState.fuzzyMap.get(fuzzyKey) || [];
+        for (const m of fuzzyMatches) {
+          if (!matchedEntries.some(e => e.exactName === m.exactName)) {
+            matchedEntries.push(m);
+          }
+        }
+
+        // Token-overlap fallback if title has minor spelling/year variations
+        if (matchedEntries.length === 0 && fuzzyKey.length >= 3) {
+          const queryTokens = fuzzyKey.split(' ').filter(t => t.length > 1);
+          for (const entry of metaState.allVideos) {
+            const candidateFuzzy = normalizeForMatch(entry.exactName);
+            if (
+              candidateFuzzy === fuzzyKey ||
+              (queryTokens.length > 0 && queryTokens.every(tok => candidateFuzzy.includes(tok)))
+            ) {
+              if (!matchedEntries.some(e => e.exactName === entry.exactName)) {
+                matchedEntries.push(entry);
+              }
+            }
+          }
+          matchedEntries.sort((a, b) => (a.isMp4 === b.isMp4 ? 0 : a.isMp4 ? -1 : 1));
+        }
+      }
+
+      for (const entry of matchedEntries) {
+        addCandidate(entry.exactName);
+      }
+
+      // Also add direct raw filename & trimmed filename fallbacks
+      addCandidate(rawName);
+      addCandidate(rawName.trim());
+
+      const primaryEntry = matchedEntries[0];
+      return {
+        exactName: primaryEntry ? primaryEntry.exactName : rawName.trim(),
+        duration: primaryEntry ? primaryEntry.duration : 9000,
+        urls: candidates
+      };
     }
 
     async function buildChannelPlaylist(ch) {
       if (channelPlaylists[ch.id] && channelPlaylists[ch.id].length > 0) {
         return channelPlaylists[ch.id];
       }
-      const metaMap = await ensureArchiveMetadata();
-      const items = ch.files.map(rawName => {
-        const normKey = rawName.toLowerCase().replace(/\s+/g, ' ').trim();
-        const matched = metaMap.get(normKey);
-        const exactFile = matched ? matched.exactName : rawName.trim();
+      const metaState = await ensureArchiveMetadata();
+      let sourceFiles = ch.files.slice();
+
+      // For CH 316 (ARR Movies), dynamically include every video file from Archive.org/details/ARRMovies
+      if (ch.isAllArchive && metaState && metaState.allVideos && metaState.allVideos.length > 0) {
+        const seenTitles = new Set();
+        const archiveMaster = [];
+        const sortedVideos = metaState.allVideos.slice().sort((a, b) => {
+          if (a.isMp4 !== b.isMp4) return a.isMp4 ? -1 : 1;
+          if (a.isDerivative !== b.isDerivative) return a.isDerivative ? 1 : -1;
+          return a.exactName.localeCompare(b.exactName);
+        });
+        for (const v of sortedVideos) {
+          const titleKey = normalizeForMatch(v.exactName);
+          if (titleKey && !seenTitles.has(titleKey)) {
+            seenTitles.add(titleKey);
+            archiveMaster.push(v.exactName);
+          }
+        }
+        // Merge any fallback entries not matched
+        for (const raw of ch.files) {
+          const k = normalizeForMatch(raw);
+          if (k && !seenTitles.has(k)) {
+            seenTitles.add(k);
+            archiveMaster.push(raw);
+          }
+        }
+        sourceFiles = archiveMaster;
+      }
+
+      const items = sourceFiles.map(rawName => {
+        const resolved = buildCandidateUrlsForMovie(rawName, metaState);
         return {
-          title: cleanMovieTitle(exactFile),
-          rawFile: exactFile,
-          url: `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(exactFile)}`,
-          duration: matched ? matched.duration : 9000
+          title: cleanMovieTitle(resolved.exactName),
+          rawFile: resolved.exactName,
+          urls: resolved.urls,
+          url: resolved.urls[0],
+          duration: resolved.duration
         };
       });
 
       const shuffled = shuffleArray(items);
-      channelPlaylists[ch.id] = shuffled;
+      if (metaState && metaState.allVideos && metaState.allVideos.length > 0) {
+        channelPlaylists[ch.id] = shuffled;
+      }
       return shuffled;
     }
 
@@ -1166,7 +1496,7 @@
       const ch = ARR_CHANNELS[activeChannelIndex];
       loaderEl.classList.remove('hidden');
       loaderTextEl.textContent = `Tuning CH ${ch.number} — ${ch.name}`;
-      loaderSubtextEl.textContent = 'Syncing A.R. Rahman cinema feed...';
+      loaderSubtextEl.textContent = 'Loading A.R. Rahman Movie Archive...';
 
       document.getElementById('osd-ch-num').textContent = `CH ${ch.number}`;
       document.getElementById('osd-ch-name').textContent = ch.name;
@@ -1190,7 +1520,7 @@
 
     function playCurrentMovie(jumpToRandomScene = true) {
       const ch = ARR_CHANNELS[activeChannelIndex];
-      const movie = currentPlaylist[currentMovieIndex] || { title: ch.name, url: '', duration: 9000 };
+      const movie = currentPlaylist[currentMovieIndex] || { title: ch.name, urls: [], url: '', duration: 9000 };
       const nextMovie = currentPlaylist[(currentMovieIndex + 1) % currentPlaylist.length] || movie;
 
       document.getElementById('meta-movie-title').textContent = movie.title;
@@ -1207,36 +1537,89 @@
       const fmt = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       document.getElementById('meta-air-window').textContent = `${fmt(now)} - ${fmt(end)}   ${ch.number} ${ch.name.toUpperCase()}`;
 
-      videoEl.src = movie.url;
+      activeStreamCandidates = (movie.urls && movie.urls.length > 0) ? movie.urls : (movie.url ? [movie.url] : []);
+      activeCandidateIdx = 0;
+      const gen = ++streamLoadGeneration;
 
-      videoEl.onloadedmetadata = () => {
-        loaderEl.classList.add('hidden');
-        if (isFinite(videoEl.duration) && videoEl.duration > 60) {
-          movie.duration = videoEl.duration;
-          const actualMins = Math.max(1, Math.round(videoEl.duration / 60));
-          document.getElementById('meta-runtime').textContent = `${actualMins} min`;
-          const endActual = new Date(Date.now() + (jumpToRandomScene ? (videoEl.duration * 0.5) : videoEl.duration) * 1000);
-          document.getElementById('meta-air-window').textContent = `${fmt(now)} - ${fmt(endActual)}   ${ch.number} ${ch.name.toUpperCase()}`;
-          renderEPG();
+      const attemptCandidateStream = () => {
+        if (gen !== streamLoadGeneration) return;
+        clearTimeout(streamTimeoutTimer);
 
-          if (jumpToRandomScene) {
-            const minOffset = videoEl.duration * 0.08;
-            const maxOffset = videoEl.duration * 0.80;
-            videoEl.currentTime = minOffset + Math.random() * (maxOffset - minOffset);
-          }
+        if (activeCandidateIdx >= activeStreamCandidates.length) {
+          showToast(`Skipping unavailable stream: ${movie.title}`);
+          playNextInQueue();
+          return;
         }
-        videoEl.play().catch(() => {});
+
+        const candidateUrl = activeStreamCandidates[activeCandidateIdx];
+        loaderEl.classList.remove('hidden');
+        loaderTextEl.textContent = movie.title;
+        loaderSubtextEl.textContent = activeCandidateIdx === 0
+          ? `CH ${ch.number} ${ch.name} • Connecting broadcast...`
+          : `CH ${ch.number} ${ch.name} • Switching mirror (${activeCandidateIdx + 1}/${activeStreamCandidates.length})...`;
+
+        videoEl.onloadedmetadata = null;
+        videoEl.oncanplay = null;
+        videoEl.onerror = null;
+        videoEl.onended = null;
+
+        // If a mirror hangs for >14s without loading metadata, automatically advance to next candidate URL
+        streamTimeoutTimer = setTimeout(() => {
+          if (gen === streamLoadGeneration && videoEl.readyState < 1) {
+            activeCandidateIdx++;
+            attemptCandidateStream();
+          }
+        }, 14000);
+
+        videoEl.onloadedmetadata = () => {
+          if (gen !== streamLoadGeneration) return;
+          clearTimeout(streamTimeoutTimer);
+          loaderEl.classList.add('hidden');
+
+          if (isFinite(videoEl.duration) && videoEl.duration > 60) {
+            movie.duration = videoEl.duration;
+            const actualMins = Math.max(1, Math.round(videoEl.duration / 60));
+            document.getElementById('meta-runtime').textContent = `${actualMins} min`;
+            const endActual = new Date(Date.now() + (jumpToRandomScene ? (videoEl.duration * 0.5) : videoEl.duration) * 1000);
+            document.getElementById('meta-air-window').textContent = `${fmt(now)} - ${fmt(endActual)}   ${ch.number} ${ch.name.toUpperCase()}`;
+            renderEPG();
+
+            if (jumpToRandomScene) {
+              const minOffset = videoEl.duration * 0.08;
+              const maxOffset = videoEl.duration * 0.80;
+              videoEl.currentTime = minOffset + Math.random() * (maxOffset - minOffset);
+            }
+          }
+
+          const playPromise = videoEl.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              if (err && err.name === 'NotAllowedError') {
+                videoEl.muted = true;
+                document.getElementById('unmute-cta')?.classList.remove('hidden');
+                videoEl.play().catch(() => {});
+              }
+            });
+          }
+        };
+
+        videoEl.onerror = () => {
+          if (gen !== streamLoadGeneration) return;
+          clearTimeout(streamTimeoutTimer);
+          activeCandidateIdx++;
+          attemptCandidateStream();
+        };
+
+        videoEl.onended = () => {
+          if (gen !== streamLoadGeneration) return;
+          playNextInQueue();
+        };
+
+        videoEl.src = candidateUrl;
+        videoEl.load();
       };
 
-      videoEl.onerror = () => {
-        showToast(`Skipping unavailable stream: ${movie.title}`);
-        playNextInQueue();
-      };
-
-      // Advance to the next movie only after the current movie finishes its full actual runtime
-      videoEl.onended = () => {
-        playNextInQueue();
-      };
+      attemptCandidateStream();
     }
 
     function playNextInQueue() {
@@ -1506,28 +1889,77 @@
       const strip = document.getElementById('od-channels-strip');
       if (!strip) return;
       strip.innerHTML = ARR_CHANNELS.map((ch, idx) => `
-        <button onclick="openOnDemandChannel(${idx})" class="rounded-xl bg-[#111522] hover:bg-[#181e30] border border-white/10 p-3 flex flex-col items-center gap-2 cursor-pointer transition">
+        <button onclick="openOnDemandChannel(${idx})" class="group rounded-xl bg-[#111522] hover:bg-[#192036] border border-white/10 hover:border-amber-400/40 p-3 flex flex-col items-center gap-2 cursor-pointer transition active:scale-[0.98]">
           <div class="h-12 w-full flex items-center justify-center">${getChannelLogoSVG(ch)}</div>
-          <span class="font-mono-tv text-[10px] text-slate-400">CH ${ch.number} • ${ch.files.length} Movies</span>
+          <div class="flex items-center justify-between w-full px-1 font-mono-tv text-[10px] text-slate-400 group-hover:text-amber-300">
+            <span>CH ${ch.number}</span>
+            <span>${ch.isAllArchive ? 'All Films' : ch.files.length + ' Movies'} →</span>
+          </div>
         </button>
       `).join('');
+      renderOnDemandAllARRMovies();
+    }
+
+    function closeOnDemandChannelModal() {
+      document.getElementById('od-channel-modal')?.classList.add('hidden');
+    }
+
+    async function renderOnDemandAllARRMovies() {
+      const grid = document.getElementById('od-arr-movies-grid');
+      if (!grid) return;
+      const query = (document.getElementById('od-arr-movies-filter')?.value || '').trim().toLowerCase();
+
+      const ch316Idx = ARR_CHANNELS.findIndex(c => c.isAllArchive);
+      if (ch316Idx === -1) return;
+      const ch316 = ARR_CHANNELS[ch316Idx];
+      const list = await buildChannelPlaylist(ch316);
+
+      const indexed = list
+        .map((m, mIdx) => ({ m, mIdx }))
+        .filter(({ m }) => m.title.toLowerCase().includes(query))
+        .sort((a, b) => a.m.title.localeCompare(b.m.title));
+
+      grid.innerHTML = indexed.map(({ m, mIdx }) => `
+        <button onclick="switchBottomTab('livetv'); tuneToChannel(${ch316Idx}, false, ${mIdx});" class="rounded-xl bg-[#111522] hover:bg-amber-400/15 border border-white/10 hover:border-amber-400/40 p-3.5 text-left transition cursor-pointer flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between font-mono-tv text-[10px] text-amber-300">
+            <span>CH 316 • ARR MOVIES</span>
+            <span>${Math.max(60, Math.round((m.duration || 9000) / 60))} MIN</span>
+          </div>
+          <div class="text-sm font-bold text-white line-clamp-2">${m.title}</div>
+          <div class="font-mono-tv text-[10px] text-slate-400 pt-0.5">▶ Watch from beginning</div>
+        </button>
+      `).join('') || '<div class="text-xs text-slate-500 col-span-full">No matching films found in ARR Movies.</div>';
     }
 
     async function openOnDemandChannel(idx) {
       const ch = ARR_CHANNELS[idx];
-      const drawer = document.getElementById('od-channel-detail');
-      drawer.classList.remove('hidden');
-      document.getElementById('od-detail-meta').textContent = `CH ${ch.number} • ${ch.files.length} FEATURE FILMS`;
+      const modal = document.getElementById('od-channel-modal');
+      modal.classList.remove('hidden');
+
+      const list = await buildChannelPlaylist(ch);
+      document.getElementById('od-modal-logo').innerHTML = getChannelLogoSVG(ch);
+      document.getElementById('od-detail-meta').textContent = `CH ${ch.number} • ${list.length} FEATURE FILMS`;
       document.getElementById('od-detail-title').textContent = ch.name;
       document.getElementById('od-detail-desc').textContent = ch.desc;
 
-      const list = await buildChannelPlaylist(ch);
+      const tuneBtn = document.getElementById('od-modal-tune-btn');
+      if (tuneBtn) {
+        tuneBtn.onclick = () => {
+          closeOnDemandChannelModal();
+          switchBottomTab('livetv');
+          tuneToChannel(idx, true);
+        };
+      }
+
       const grid = document.getElementById('od-movie-grid');
       grid.innerHTML = list.map((m, mIdx) => `
-        <button onclick="switchBottomTab('livetv'); tuneToChannel(${idx}, false, ${mIdx});" class="rounded-xl bg-[#0b0d14] hover:bg-amber-400/10 border border-white/10 p-3.5 text-left transition cursor-pointer">
-          <div class="font-mono-tv text-[10px] text-amber-300">${ch.name.toUpperCase()}</div>
-          <div class="text-sm font-bold text-white mt-0.5 line-clamp-2">${m.title}</div>
-          <div class="font-mono-tv text-[10px] text-slate-400 mt-1">▶ Watch from beginning</div>
+        <button onclick="closeOnDemandChannelModal(); switchBottomTab('livetv'); tuneToChannel(${idx}, false, ${mIdx});" class="rounded-xl bg-[#0b0d14] hover:bg-amber-400/15 border border-white/10 hover:border-amber-400/40 p-3.5 text-left transition cursor-pointer flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between font-mono-tv text-[10px] text-amber-300">
+            <span>${ch.name.toUpperCase()}</span>
+            <span>${Math.max(60, Math.round((m.duration || 9000) / 60))} MIN</span>
+          </div>
+          <div class="text-sm font-bold text-white line-clamp-2">${m.title}</div>
+          <div class="font-mono-tv text-[10px] text-slate-400 pt-0.5">▶ Watch from beginning</div>
         </button>
       `).join('');
     }
@@ -1537,7 +1969,7 @@
       if (!grid) return;
       const query = (document.getElementById('movie-search-input')?.value || '').trim().toLowerCase();
 
-      // Deduplicate unique movies across all 9 channels
+      // Deduplicate unique movies across all 15 channels
       const uniqueMap = new Map();
       for (let cIdx = 0; cIdx < ARR_CHANNELS.length; cIdx++) {
         const ch = ARR_CHANNELS[cIdx];
@@ -1605,7 +2037,7 @@
     }
 
     let appBooted = false;
-    function startArrSApp() {
+    async function startArrSApp() {
       if (appBooted) {
         if (videoEl && videoEl.paused && videoEl.src) {
           videoEl.play().catch(() => {});
@@ -1616,6 +2048,7 @@
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
       renderEPG();
+      await ensureArchiveMetadata();
       tuneToChannel(0, true);
       prefetchAllChannelPlaylists();
     }
